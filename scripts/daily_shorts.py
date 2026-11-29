@@ -869,9 +869,14 @@ def validate_videos(result, feed_items, history, target_count=3):
             "Each spoken script must be 85-120 words, ideally 90-105, in natural American English. Begin with an immediate first-3-second hook, no greeting or channel intro; deliver useful value in the opening sentence; finish with a specific question and a spoken invitation to watch the matching full video. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
             "Use only facts in the supplied articles and exact supplied source URLs. "
             "Do not invent statistics, diagnoses, cures, causal claims or medication advice. "
-            "Include a strong opening, practical value, 8-12 ordered Pexels visual search phrases, "
-            "description, tags and source_urls. Include the educational medical disclaimer in each description. "
-            "Return JSON only in the shape {\"videos\":[...]}.\n\n"
+            "Every replacement MUST include a complete spoken narration in the script field; never return a title-only or metadata-only object. "
+            "Required fields for EVERY Short: topic, title, script, visual_terms, description, tags, source_urls, on_screen_hook, pinned_comment. "
+            "The script is mandatory plain narration of 85-120 words, not an outline, summary or empty string. "
+            "source_urls must contain one or more exact URLs copied from the supplied articles that support the narration. "
+            "Include 8-12 ordered Pexels visual search phrases, the educational medical disclaimer in each description, "
+            "and a specific audience question in pinned_comment. "
+            "Return valid JSON only, with exactly this top-level shape: {\"videos\":[{\"topic\":\"...\",\"title\":\"...\",\"script\":\"85-120 spoken words...\",\"visual_terms\":[\"...\"],\"description\":\"...\",\"tags\":[\"...\"],\"source_urls\":[\"exact supplied URL\"],\"on_screen_hook\":\"2-5 words\",\"pinned_comment\":\"...?\"}]} . "
+            "Do not omit any required field and do not return markdown fences.\n\n"
             "EXCLUSIONS:\n" + json.dumps(excluded, ensure_ascii=False)
             + "\n\nSUPPLIED SOURCE ARTICLES:\n"
             + json.dumps(feed_items, ensure_ascii=False)
