@@ -670,10 +670,11 @@ def repair_short_script(video, feed_items, valid_urls):
             f"Cannot repair Short without a verified supplied source: {video.get('title', 'untitled')}"
         )
 
-    original_script = video["script"]
+    original_script = video.get("script", "")
     for attempt in range(1, 3):
         prompt = (
-            "Rewrite ONLY the spoken script for this evidence-based YouTube Short. "
+            "Write or rewrite ONLY the spoken narration for this evidence-based YouTube Short. "
+            "If no current script is supplied, create a complete original narration from the verified source articles. "
             "Return JSON only as an object with exactly one string field named script. "
             "The script must contain 90-105 whitespace-separated words (never fewer than 85 "
             "or more than 120), sound natural when narrated, and retain a strong hook. "
@@ -756,15 +757,15 @@ def validate_videos(result, feed_items, history, target_count=3):
             if (
                 not video.get("source_urls")
                 and video.get("title")
-                and video.get("script")
             ):
                 source_prompt = (
                     'Select the exact source URL(s) from the supplied articles that directly '
-                    'support this Short. Return JSON only: {"source_urls":[...]}. '
+                    'support this Short topic. Return JSON only: {"source_urls":[...]}. '
                     'Copy URLs verbatim; never invent URLs. If none directly supports it, '
-                    'return an empty array. Do not rewrite the title or script.\\n\\n'
-                    'TITLE: ' + str(video["title"]) + '\\nSCRIPT: '
-                    + str(video["script"]) + '\\nARTICLES: '
+                    'return an empty array. Do not invent facts.\\n\\n'
+                    'TITLE: ' + str(video["title"]) + '\\nTOPIC: '
+                    + str(video.get("topic", "")) + '\\nSCRIPT (may be missing): '
+                    + str(video.get("script", "")) + '\\nARTICLES: '
                     + json.dumps(feed_items, ensure_ascii=False)
                 )
                 try:
@@ -777,6 +778,23 @@ def validate_videos(result, feed_items, history, target_count=3):
                         print("Recovered Short source metadata; exact-URL validation will follow.")
                 except Exception as exc:
                     print(f"Short source metadata repair failed: {exc}")
+
+            # If Gemini returned a replacement idea without narration, create the
+            # missing script from an exact allowlisted article before rejecting it.
+            candidate_urls = video.get("source_urls", [])
+            valid_candidate_urls = (
+                [url for url in candidate_urls if url in allowed_urls]
+                if isinstance(candidate_urls, list) else []
+            )
+            if (
+                video.get("topic") and video.get("title")
+                and not str(video.get("script", "")).strip()
+                and valid_candidate_urls
+            ):
+                try:
+                    video = repair_short_script(video, feed_items, valid_candidate_urls)
+                except Exception as exc:
+                    print(f"Missing Short narration could not be safely generated: {exc}")
 
             essential = ["topic", "title", "script", "source_urls"]
             missing = [key for key in essential if not video.get(key)]
