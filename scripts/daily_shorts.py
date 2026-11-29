@@ -187,7 +187,7 @@ def get_research():
 # GEMINI + GROK COLLABORATION
 # ============================================================
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GROK_MODEL = os.getenv("GROK_MODEL", "grok-4.7")
 
 
@@ -754,6 +754,43 @@ def validate_videos(result, feed_items, history, target_count=3):
             # was drafted from the supplied research. Recover citations in one
             # bounded metadata-only call; exact-URL allowlist validation remains
             # authoritative and rejects invented or unrelated sources.
+            if (
+                not video.get("source_urls")
+                and video.get("title")
+            ):
+                # First recover the source deterministically from the exact
+                # supplied feed. This avoids another model call when a weaker
+                # fallback model omits source_urls in replacement objects.
+                candidate_text = normalize(
+                    str(video.get("title", "")) + " " + str(video.get("topic", ""))
+                )
+                candidate_tokens = {
+                    token for token in re.findall(r"[a-z0-9]+", candidate_text)
+                    if len(token) > 3
+                }
+                ranked_articles = []
+                for article in feed_items:
+                    article_text = normalize(
+                        str(article.get("title", "")) + " "
+                        + str(article.get("summary", "")) + " "
+                        + str(article.get("content", ""))
+                    )
+                    article_tokens = {
+                        token for token in re.findall(r"[a-z0-9]+", article_text)
+                        if len(token) > 3
+                    }
+                    overlap = len(candidate_tokens & article_tokens)
+                    if article.get("url") in allowed_urls and overlap >= 2:
+                        ranked_articles.append((overlap, article["url"]))
+                if ranked_articles:
+                    ranked_articles.sort(key=lambda row: row[0], reverse=True)
+                    best_score, best_url = ranked_articles[0]
+                    video["source_urls"] = [best_url]
+                    print(
+                        f"Recovered exact source URL by title/article match "
+                        f"(overlap {best_score}): {video['title']}"
+                    )
+
             if (
                 not video.get("source_urls")
                 and video.get("title")
