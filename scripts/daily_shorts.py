@@ -428,7 +428,7 @@ visual motif. Avoid medical diagnosis, cures, invented statistics,
 unsupported causal claims, and advice to change medication. Use only supplied
 articles and exact source URLs. Include this disclaimer in every description:
 "This video is for educational purposes only and is not a substitute for professional medical advice."
-Each object must contain topic,title,script,visual_terms,description,tags,source_urls.
+Each Short object must contain topic,title,script,visual_terms,description,tags,source_urls,on_screen_hook,pinned_comment. The long_video object must contain topic,title,script,visual_terms,description,tags,source_urls,thumbnail_text,pinned_comment.
 Avoid these prior topics/titles: {json.dumps(previous, ensure_ascii=False)}
 Research articles: {json.dumps(feed_items, ensure_ascii=False)}
 Also create exactly ONE horizontal long-form video:
@@ -1435,16 +1435,16 @@ def main():
                 print(f"DRY RUN: rendered and validated, not uploaded: {video_path}")
                 continue
 
-            video_id, video_url = upload_one(youtube, item, video_path)
-            if is_long:
-                long_video_url = video_url
-                print(f"LONG VIDEO LINK FOR SHORTS: {long_video_url}")
-            elif long_video_url:
+            if not is_long and long_video_url:
                 item["description"] = (
                     item.get("description", "").rstrip()
                     + "\n\nWatch the full explanation: " + long_video_url
                 )[:5000]
                 print(f"Added full-video link to Short description: {long_video_url}")
+            video_id, video_url = upload_one(youtube, item, video_path)
+            if is_long:
+                long_video_url = video_url
+                print(f"LONG VIDEO LINK FOR SHORTS: {long_video_url}")
             print("PINNED COMMENT TO ADD IN YOUTUBE STUDIO: " + str(item.get("pinned_comment", "")))
             if is_long:
                 print("LONG VIDEO THUMBNAIL TEXT SUGGESTION: " + str(item.get("thumbnail_text", "")))
