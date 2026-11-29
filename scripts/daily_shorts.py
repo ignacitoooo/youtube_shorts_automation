@@ -421,9 +421,7 @@ muscle preservation with metabolic health, or what evidence says about amino-aci
 quality. If the supplied articles do not support a claim or angle, choose another
 well-supported healthy-aging topic instead. Never invent research or force a
 protein angle without a relevant supplied source.
-Create exactly THREE distinct scripts, each 85-120 spoken words, with a strong
-first-3-second hook, practical value early, accurate claims, and 8-12 ordered
-Pexels search phrases. Use a visually concrete, natural documentary style: real
+Create exactly THREE distinct scripts, each 85-120 spoken words, in natural American English. Start narration immediately with a compelling first-3-second hook: a surprising supported fact, specific problem, benefit or curiosity gap. No greetings, channel introductions, throat-clearing or brand preambles. Deliver useful value in the first sentence. End with a specific question that invites comments AND a concise spoken bridge to the matching full-length video. Keep claims medically cautious and evidence-based. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style: real
 people, food, kitchens, gardens, everyday activity and close-up details where
 relevant; avoid generic stock-footage concepts and avoid relying on one repeated
 visual motif. Avoid medical diagnosis, cures, invented statistics,
@@ -436,10 +434,12 @@ Research articles: {json.dumps(feed_items, ensure_ascii=False)}
 Also create exactly ONE horizontal long-form video:
 - 600-750 spoken words, approximately five minutes.
 - A distinct topic not used by any Short.
-- A clear opening, 3-5 developed sections, practical takeaways and concise conclusion.
+- Open with a strong viewer-centered hook (no channel greeting or lengthy setup), then use 3-5 developed sections, practical takeaways and a concise conclusion.
+- Use a human, curiosity-led title promising a clear viewer benefit without academic jargon or clickbait.
+- Include thumbnail_text of 2-4 short words for a clean, high-contrast mobile thumbnail; do not repeat the full title.
 - Evidence-based health education for adults 50+; no diagnosis, cure claims, invented statistics or medication changes.
 - Use only supplied articles and exact source URLs.
-- Include 12-18 ordered Pexels visual search phrases, description and tags.
+- Include 12-18 ordered Pexels visual search phrases, description, tags, thumbnail_text (2-4 words) and a suggested pinned_comment question.
 - Required long_video fields: topic,title,script,visual_terms,description,tags,source_urls.
 Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
 """
@@ -468,8 +468,8 @@ Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
         "when the supplied verified articles support them. Do not repeat the previously covered "
         "general low-protein-aging or protein-source/testosterone angles. Keep the visual direction "
         "documentary and concrete, using varied real-life scenes relevant to each script. "
-        "Revise this draft using the reviewer feedback when available. Keep exactly three Shorts "
-        "and exactly one long_video. Shorts must be 85-120 words. The long_video must be "
+        "Revise this draft using the reviewer feedback when available. Preserve the immediate no-intro hook, early practical value, spoken bridge to the full video, specific closing comment question, 2-5 word on-screen hook and pinned-comment question. Keep exactly three Shorts "
+        "and exactly one long_video. Shorts must be 85-120 words, with immediate hooks, no introductions, specific comment questions, spoken long-video bridges, on-screen hook text and pinned-comment questions. The long_video must be "
         "600-750 words for approximately five minutes of narration, with fields "
         "topic,title,script,visual_terms,description,tags,source_urls. Use only exact source URLs "
         "present in supplied articles. Do not introduce unsupported claims. Return JSON only.\n\n"
@@ -652,6 +652,8 @@ def validate_long_video(result, feed_items, history, shorts):
     if not isinstance(terms, list) or len(terms) < 8:
         raise RuntimeError("Long video must include at least 8 visual search phrases.")
     item["visual_terms"] = terms
+    item.setdefault("thumbnail_text", "HEALTH AFTER 50")
+    item.setdefault("pinned_comment", f"What question do you still have about {item['topic']}?")
     print(f"Validated long video: {item['title']} ({words} words)")
     return item
 
@@ -804,6 +806,8 @@ def validate_videos(result, feed_items, history, target_count=3):
 
             if not isinstance(video.get("tags"), list):
                 video["tags"] = []
+            video.setdefault("on_screen_hook", "DID YOU KNOW?")
+            video.setdefault("pinned_comment", f"What do you think about {video['topic']}? Share your experience below.")
 
             topic = normalize(video["topic"])
             title = normalize(video["title"])
@@ -862,7 +866,7 @@ def validate_videos(result, feed_items, history, target_count=3):
             "Create exactly " + str(missing) + " replacement YouTube Shorts in natural American English "
             "for adults 50+. These are replacements for rejected duplicate ideas. "
             "Every replacement must use a genuinely NEW topic and a NEW title not present in the exclusion lists. "
-            "Each spoken script must be 85-120 words, ideally 90-105. "
+            "Each spoken script must be 85-120 words, ideally 90-105, in natural American English. Begin with an immediate first-3-second hook, no greeting or channel intro; deliver useful value in the opening sentence; finish with a specific question and a spoken invitation to watch the matching full video. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
             "Use only facts in the supplied articles and exact supplied source URLs. "
             "Do not invent statistics, diagnoses, cures, causal claims or medication advice. "
             "Include a strong opening, practical value, 8-12 ordered Pexels visual search phrases, "
@@ -1403,9 +1407,12 @@ def main():
     if len(videos) == 0:
         raise RuntimeError("No videos available to process.")
 
+    # Publish the long-form video first so every Short can carry its direct URL.
+    videos.sort(key=lambda item: 0 if item.get("_video_format", "short") == "long" else 1)
     save_pending(videos)
     youtube = None if dry_run else make_youtube_client()
     queued_videos = list(videos)
+    long_video_url = None
 
     for index, item in enumerate(queued_videos, 1):
         video_format = item.get("_video_format", "short")
@@ -1429,6 +1436,18 @@ def main():
                 continue
 
             video_id, video_url = upload_one(youtube, item, video_path)
+            if is_long:
+                long_video_url = video_url
+                print(f"LONG VIDEO LINK FOR SHORTS: {long_video_url}")
+            elif long_video_url:
+                item["description"] = (
+                    item.get("description", "").rstrip()
+                    + "\n\nWatch the full explanation: " + long_video_url
+                )[:5000]
+                print(f"Added full-video link to Short description: {long_video_url}")
+            print("PINNED COMMENT TO ADD IN YOUTUBE STUDIO: " + str(item.get("pinned_comment", "")))
+            if is_long:
+                print("LONG VIDEO THUMBNAIL TEXT SUGGESTION: " + str(item.get("thumbnail_text", "")))
             append_history(item, video_id, video_url)
 
             # Remove each successful upload immediately; preserve all remaining
