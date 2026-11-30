@@ -908,7 +908,7 @@ def validate_videos(result, feed_items, history, target_count=3):
                 video = repair_short_script(video, feed_items, valid_urls)
                 word_count = len(video["script"].split())
 
-            if word_count < 85 or word_count > 120:
+            if word_count < 70 or word_count > 95:
                 raise RuntimeError(
                     f"Short script remains outside 70-95 words after repair: {title}. Nothing will be uploaded."
                 )
@@ -945,7 +945,7 @@ def validate_videos(result, feed_items, history, target_count=3):
             "source_urls must contain one or more exact URLs copied from the supplied articles that support the narration. "
             "Include 8-12 ordered Pexels visual search phrases, the educational medical disclaimer in each description, "
             "and a specific audience question in pinned_comment. "
-            "Return valid JSON only, with exactly this top-level shape: {\"videos\":[{\"topic\":\"...\",\"title\":\"...\",\"script\":\"85-120 spoken words...\",\"visual_terms\":[\"...\"],\"description\":\"...\",\"tags\":[\"...\"],\"source_urls\":[\"exact supplied URL\"],\"on_screen_hook\":\"2-5 words\",\"pinned_comment\":\"...?\"}]} . "
+            "Return valid JSON only, with exactly this top-level shape: {\"videos\":[{\"topic\":\"...\",\"title\":\"...\",\"script\":\"70-95 spoken words...\",\"visual_terms\":[\"...\"],\"description\":\"...\",\"tags\":[\"...\"],\"source_urls\":[\"exact supplied URL\"],\"on_screen_hook\":\"2-5 words\",\"pinned_comment\":\"...?\"}]} . "
             "Do not omit any required field and do not return markdown fences.\n\n"
             "EXCLUSIONS:\n" + json.dumps(excluded, ensure_ascii=False)
             + "\n\nSUPPLIED SOURCE ARTICLES:\n"
