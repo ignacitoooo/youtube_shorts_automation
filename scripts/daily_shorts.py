@@ -409,19 +409,27 @@ def call_openrouter(feed_items, history):
     ]
     prompt = f"""
 You write evidence-based YouTube Shorts for adults 50+, in natural American English.
-EDITORIAL FOCUS FOR UPCOMING VIDEOS: prioritize fresh, closely related angles on
-nutrition and healthy aging, especially protein intake, amino-acid balance, muscle
-preservation, dietary patterns, and metabolic aging. Prefer at least TWO of the
-three Shorts to explore distinct angles in this cluster when the supplied research
-articles genuinely support them; the horizontal video may also cover a distinct
-related angle. Do NOT repeat the already-covered headline "eating less protein
-could slow aging" or the prior angle about protein source and testosterone. Choose
-new, specific questions such as how protein needs change with age, balancing
-muscle preservation with metabolic health, or what evidence says about amino-acid
-quality. If the supplied articles do not support a claim or angle, choose another
-well-supported healthy-aging topic instead. Never invent research or force a
-protein angle without a relevant supplied source.
-Create exactly THREE distinct scripts, each 85-120 spoken words, in natural American English. Start narration immediately with a compelling first-3-second hook: a surprising supported fact, specific problem, benefit or curiosity gap. No greetings, channel introductions, throat-clearing or brand preambles. Deliver useful value in the first sentence. End with a specific question that invites comments AND a concise spoken bridge to the matching full-length video. Keep claims medically cautious and evidence-based. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style: real
+EDITORIAL FOCUS: create fresh, useful videos for Americans aged 50+ around the
+real concerns in the supplied research: heart health and blood pressure; joint,
+back and knee pain; muscle loss, protein and strength; memory and brain health;
+sleep; blood sugar, cholesterol and metabolism; bones and osteoporosis; hearing;
+breathing; balance and fall prevention; bladder and digestive health; loneliness,
+independence and healthy aging. Where supported by research, also cover practical
+concerns such as medicine costs, healthcare decisions and scams targeting older
+adults. Rotate across these pillars instead of forcing every video into one topic.
+Use distinct audience concerns in each batch when the sources support them.
+Never invent research or force a topic without a relevant supplied source.
+Create exactly THREE distinct Shorts, each 70-95 spoken words (aim 78-90), in
+natural American English for a US audience. Target 30-45 seconds at a clear,
+unhurried narration pace. The first spoken sentence must work as a powerful
+first-second hook: call out a recognizable problem, surprising supported fact,
+specific risk or clear benefit. No greetings, introductions or throat-clearing.
+Use a curiosity gap, but do not exaggerate, frighten, promise a cure or mislead.
+Structure: first 1-2 seconds = hook; next 5 seconds = why the viewer should care;
+middle = one clear, evidence-backed explanation; ending = a useful takeaway and
+a specific question. Open a small curiosity loop early and resolve it before the
+end. The ending may echo the opening to encourage a natural replay, but must not
+withhold essential information. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style: real
 people, food, kitchens, gardens, everyday activity and close-up details where
 relevant; avoid generic stock-footage concepts and avoid relying on one repeated
 visual motif. Avoid medical diagnosis, cures, invented statistics,
@@ -463,13 +471,18 @@ Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
 
     print("Gemini is preparing the final scripts...")
     final_prompt = (
-        "Preserve the requested editorial focus on fresh nutrition-and-healthy-aging angles, "
-        "especially protein, amino-acid balance, muscle preservation and metabolic aging, "
-        "when the supplied verified articles support them. Do not repeat the previously covered "
-        "general low-protein-aging or protein-source/testosterone angles. Keep the visual direction "
-        "documentary and concrete, using varied real-life scenes relevant to each script. "
-        "Revise this draft using the reviewer feedback when available. Preserve the immediate no-intro hook, early practical value, spoken bridge to the full video, specific closing comment question, 2-5 word on-screen hook and pinned-comment question. Keep exactly three Shorts "
-        "and exactly one long_video. Shorts must be 85-120 words, with immediate hooks, no introductions, specific comment questions, spoken long-video bridges, on-screen hook text and pinned-comment questions. The long_video must be "
+        "Apply the broad 50+ audience pillars: heart and blood pressure, joint pain, muscle and protein, "
+        "memory and brain health, sleep, blood sugar and cholesterol, bones, hearing, breathing, "
+        "balance, bladder and digestive health, loneliness, independence, healthcare costs and scams "
+        "targeting older adults when supported by the supplied articles. Rotate topics; do not force "
+        "protein into every batch. Keep visuals documentary, concrete and varied. "
+        "Revise using reviewer feedback when available. Make the first spoken line compelling "
+        "immediately, create curiosity without deception, deliver a useful payoff before the end, "
+        "and close with a specific audience question plus a natural replay-friendly line. "
+        "Preserve the 2-5 word on-screen hook and pinned-comment question. Keep exactly three Shorts "
+        "and exactly one long_video. Shorts must be 70-95 words (aim 78-90), designed for 30-45 "
+        "seconds at a clear pace, with no introductions, immediate hooks, specific comment questions, "
+        "on-screen hook text and pinned-comment questions. The long_video must be "
         "600-750 words for approximately five minutes of narration, with fields "
         "topic,title,script,visual_terms,description,tags,source_urls. Use only exact source URLs "
         "present in supplied articles. Do not introduce unsupported claims. Return JSON only.\n\n"
@@ -676,8 +689,10 @@ def repair_short_script(video, feed_items, valid_urls):
             "Write or rewrite ONLY the spoken narration for this evidence-based YouTube Short. "
             "If no current script is supplied, create a complete original narration from the verified source articles. "
             "Return JSON only as an object with exactly one string field named script. "
-            "The script must contain 90-105 whitespace-separated words (never fewer than 85 "
-            "or more than 120), sound natural when narrated, and retain a strong hook. "
+            "The script must contain 70-95 whitespace-separated words (aim 78-90), suitable "
+            "for a 30-45 second Short at a clear, unhurried pace. The first line must "
+            "hook immediately with a recognizable problem or supported curiosity gap, "
+            "then deliver a useful, evidence-backed payoff before the end. "
             "Use only facts supported by the supplied source article(s); do not invent "
             "statistics, diagnoses, cures, causal claims, or medication advice. "
             "Do not add or change sources.\n\n"
@@ -700,7 +715,7 @@ def repair_short_script(video, feed_items, valid_urls):
             continue
 
         word_count = len(candidate.split())
-        if 85 <= word_count <= 120:
+        if 70 <= word_count <= 95:
             video["script"] = candidate.strip()
             video["source_urls"] = list(valid_urls)
             print(
@@ -714,7 +729,7 @@ def repair_short_script(video, feed_items, valid_urls):
         )
 
     raise RuntimeError(
-        f"Gemini could not produce an 85-120 word Short after two repairs: "
+        f"Gemini could not produce a 70-95 word Short after two repairs: "
         f"{video.get('title', 'untitled')}. Nothing will be uploaded."
     )
 
@@ -888,14 +903,14 @@ def validate_videos(result, feed_items, history, target_count=3):
                 continue
 
             word_count = len(video["script"].split())
-            if word_count < 85 or word_count > 120:
+            if word_count < 70 or word_count > 95:
                 print(f"Short script has {word_count} words; requesting a Gemini repair: {title}")
                 video = repair_short_script(video, feed_items, valid_urls)
                 word_count = len(video["script"].split())
 
             if word_count < 85 or word_count > 120:
                 raise RuntimeError(
-                    f"Short script remains outside 85-120 words after repair: {title}. Nothing will be uploaded."
+                    f"Short script remains outside 70-95 words after repair: {title}. Nothing will be uploaded."
                 )
 
             video["source_urls"] = valid_urls
@@ -921,12 +936,12 @@ def validate_videos(result, feed_items, history, target_count=3):
             "Create exactly " + str(missing) + " replacement YouTube Shorts in natural American English "
             "for adults 50+. These are replacements for rejected duplicate ideas. "
             "Every replacement must use a genuinely NEW topic and a NEW title not present in the exclusion lists. "
-            "Each spoken script must be 85-120 words, ideally 90-105, in natural American English. Begin with an immediate first-3-second hook, no greeting or channel intro; deliver useful value in the opening sentence; finish with a specific question and a spoken invitation to watch the matching full video. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
+            "Each spoken script must be 70-95 words (aim 78-90), designed for 30-45 seconds at a clear pace. Begin with a powerful first-second hook about a recognizable 50+ concern or a supported curiosity gap; no greeting or intro. Build curiosity, explain one clear evidence-backed point, deliver a useful payoff before the end, and close with a specific question. Never exaggerate, frighten or promise a cure. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
             "Use only facts in the supplied articles and exact supplied source URLs. "
             "Do not invent statistics, diagnoses, cures, causal claims or medication advice. "
             "Every replacement MUST include a complete spoken narration in the script field; never return a title-only or metadata-only object. "
             "Required fields for EVERY Short: topic, title, script, visual_terms, description, tags, source_urls, on_screen_hook, pinned_comment. "
-            "The script is mandatory plain narration of 85-120 words, not an outline, summary or empty string. "
+            "The script is mandatory plain narration of 70-95 words, not an outline, summary or empty string. "
             "source_urls must contain one or more exact URLs copied from the supplied articles that support the narration. "
             "Include 8-12 ordered Pexels visual search phrases, the educational medical disclaimer in each description, "
             "and a specific audience question in pinned_comment. "
