@@ -526,7 +526,7 @@ def repair_long_video_script(item, feed_items, valid_urls):
         )
 
     script = item["script"].strip()
-    for attempt in range(1, 5):
+    for attempt in range(1, 6):
         current_words = len(re.findall(r"\b[\w'-]+\b", script))
         if 600 <= current_words <= 750:
             item["script"] = script
@@ -561,7 +561,7 @@ def repair_long_video_script(item, feed_items, valid_urls):
             + "\n\nEXISTING SCRIPT (continue from its ending):\n" + script
         )
         print(
-            f"Requesting evidence-based long-video continuation ({attempt}/4); "
+            f"Requesting evidence-based long-video continuation ({attempt}/5); "
             f"current length: {current_words} words."
         )
         repaired = parse_gemini_json(
@@ -602,7 +602,7 @@ def repair_long_video_script(item, feed_items, valid_urls):
 
     final_count = len(re.findall(r"\b[\w'-]+\b", script))
     raise RuntimeError(
-        f"Gemini could not produce a 600-750 word long video after two continuation attempts; "
+        f"Gemini could not produce a 600-750 word long video after five continuation attempts; "
         f"final count: {final_count}. Nothing will be uploaded."
     )
 
@@ -623,11 +623,11 @@ def validate_long_video(result, feed_items, history, shorts):
 
     # Gemini can occasionally ignore the distinct-topic instruction. Ask it for
     # a genuinely different long-form concept instead of aborting the workflow.
-    for attempt in range(1, 3):
+    for attempt in range(1, 6):
         topic = normalize(item.get("topic", ""))
         if topic and topic not in excluded_topics:
             break
-        print(f"Long video topic duplicates a Short or previous publication; requesting a new topic ({attempt}/2).")
+        print(f"Long video topic duplicates a Short or previous publication; requesting a new topic ({attempt}/5).")
         prompt = (
             "Create ONE replacement horizontal YouTube health video for adults 50+ in natural American English. "
             "Its topic AND title must be clearly distinct from every excluded topic/title below and from one another. "
@@ -655,7 +655,7 @@ def validate_long_video(result, feed_items, history, shorts):
         item = candidate
     topic = normalize(item.get("topic", ""))
     if not topic or topic in excluded_topics:
-        raise RuntimeError("Gemini could not generate a distinct long video topic after two attempts.")
+        raise RuntimeError("Gemini could not generate a distinct long video topic after five attempts.")
 
     sources = item["source_urls"]
     if not isinstance(sources, list) or not sources or not set(sources).issubset(allowed_urls):
@@ -695,7 +695,7 @@ def repair_short_script(video, feed_items, valid_urls):
         )
 
     original_script = video.get("script", "")
-    for attempt in range(1, 3):
+    for attempt in range(1, 6):
         prompt = (
             "Write or rewrite ONLY the spoken narration for this evidence-based YouTube Short. "
             "If no current script is supplied, create a complete original narration from the verified source articles. "
@@ -714,7 +714,7 @@ def repair_short_script(video, feed_items, valid_urls):
             + "\n\nCURRENT SCRIPT:\n" + original_script
         )
         print(
-            f"Repairing Short script ({attempt}/2): {video['title']}"
+            f"Repairing Short script ({attempt}/5): {video['title']}"
         )
         repaired = parse_gemini_json(
             gemini_text(prompt),
@@ -740,7 +740,7 @@ def repair_short_script(video, feed_items, valid_urls):
         )
 
     raise RuntimeError(
-        f"Gemini could not produce a 70-95 word Short after two repairs: "
+        f"Gemini could not produce a 70-95 word Short after five repairs: "
         f"{video.get('title', 'untitled')}. Nothing will be uploaded."
     )
 
@@ -935,7 +935,7 @@ def validate_videos(result, feed_items, history, target_count=3):
 
     # Gemini sometimes ignores the exclusion list. Generate fresh replacements
     # instead of weakening duplicate-topic/title or source-verification rules.
-    for attempt in range(1, 3):
+    for attempt in range(1, 6):
         missing = target_count - len(accepted)
         if missing <= 0:
             break
@@ -948,6 +948,9 @@ def validate_videos(result, feed_items, history, target_count=3):
             "Create exactly " + str(missing) + " replacement YouTube Shorts in natural American English "
             "for adults 50+. These are replacements for rejected duplicate ideas. "
             "Every replacement must use a genuinely NEW topic and a NEW title not present in the exclusion lists. "
+            "Do not repeat or lightly rephrase excluded ideas. Diversify across different health domains "
+            "and avoid repeatedly choosing the same supplement or niche topic; use only subjects directly "
+            "supported by the supplied articles. "
             "Each spoken script must be 70-95 words (aim 78-90), designed for 30-45 seconds at a clear pace. Begin with a powerful first-second hook about a recognizable 50+ concern or a supported curiosity gap; no greeting or intro. Build curiosity, explain one clear evidence-backed point, deliver a useful payoff before the end, and close with a specific question. Never exaggerate, frighten or promise a cure. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
             "Use only facts in the supplied articles and exact supplied source URLs. "
             "Do not invent statistics, diagnoses, cures, causal claims or medication advice. "
@@ -965,7 +968,7 @@ def validate_videos(result, feed_items, history, target_count=3):
             + "\n\nSUPPLIED SOURCE ARTICLES:\n"
             + json.dumps(feed_items, ensure_ascii=False)
         )
-        print(f"Requesting {missing} unique replacement Short(s) from Gemini ({attempt}/2)...")
+        print(f"Requesting {missing} unique replacement Short(s) from Gemini ({attempt}/5)...")
         generated_text = gemini_text(prompt)
         try:
             generated = parse_gemini_json(generated_text, f"replacement Shorts {attempt}")
@@ -984,7 +987,7 @@ def validate_videos(result, feed_items, history, target_count=3):
 
     if len(accepted) != target_count:
         raise RuntimeError(
-            f"Only {len(accepted)} of {target_count} requested valid unique Shorts passed validation after two replacement attempts. "
+            f"Only {len(accepted)} of {target_count} requested valid unique Shorts passed validation after five bounded replacement attempts. "
             "Duplicate and source protections remain enabled. Nothing will be uploaded."
         )
 
