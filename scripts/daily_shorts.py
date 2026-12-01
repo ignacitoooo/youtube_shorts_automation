@@ -432,8 +432,9 @@ end. The ending may echo the opening to encourage a natural replay, but must not
 withhold essential information. Include one brief, natural spoken subscription
 invitation in every Short, tied to the value of the channel (for example, invite
 viewers to subscribe for practical, evidence-based healthy-aging tips for adults
-over 50). Place it after the useful takeaway and before or alongside the closing
-question. Keep it conversational, never desperate or repetitive, and fit the
+over 50). Place it around seconds 10-15 of the narration (roughly 25-35 spoken
+words in), after the opening hook and initial reason to care but before the main
+explanation is finished. Do NOT save the subscription request for the ending. Keep it conversational, never desperate or repetitive, and fit the
 entire narration within 70-95 words. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style: real
 people, food, kitchens, gardens, everyday activity and close-up details where
 relevant; avoid generic stock-footage concepts and avoid relying on one repeated
@@ -486,7 +487,9 @@ Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
         "immediately, create curiosity without deception, deliver a useful payoff before the end, "
         "and close with a specific audience question plus a natural replay-friendly line. "
         "Include a short, natural spoken invitation to subscribe for practical, evidence-based "
-        "health tips for adults over 50, without sounding pushy. Keep it within the 70-95 word limit. "
+        "health tips for adults over 50, without sounding pushy. Place it around seconds 10-15 "
+        "(roughly 25-35 spoken words in), after the hook and initial reason to care, not at the ending. "
+        "Keep it within the 70-95 word limit. "
         "Preserve the 2-5 word on-screen hook and pinned-comment question. Keep exactly three Shorts "
         "and exactly one long_video. Shorts must be 70-95 words (aim 78-90), designed for 30-45 "
         "seconds at a clear pace, with no introductions, immediate hooks, specific comment questions, "
@@ -954,7 +957,8 @@ def validate_videos(result, feed_items, history, target_count=3):
             "source_urls must contain one or more exact URLs copied from the supplied articles that support the narration. "
             "Include 8-12 ordered Pexels visual search phrases, the educational medical disclaimer in each description, "
             "and a specific audience question in pinned_comment. Add a brief subscribe invitation to each "
-            "description and naturally invite viewers to subscribe in the spoken script. "
+            "description. In the spoken script, place the natural subscribe invitation around seconds "
+            "10-15 (roughly 25-35 words in), after the hook and initial reason to care, not at the end. "
             "Return valid JSON only, with exactly this top-level shape: {\"videos\":[{\"topic\":\"...\",\"title\":\"...\",\"script\":\"70-95 spoken words...\",\"visual_terms\":[\"...\"],\"description\":\"...\",\"tags\":[\"...\"],\"source_urls\":[\"exact supplied URL\"],\"on_screen_hook\":\"2-5 words\",\"pinned_comment\":\"...?\"}]} . "
             "Do not omit any required field and do not return markdown fences.\n\n"
             "EXCLUSIONS:\n" + json.dumps(excluded, ensure_ascii=False)
