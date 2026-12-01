@@ -429,7 +429,12 @@ Structure: first 1-2 seconds = hook; next 5 seconds = why the viewer should care
 middle = one clear, evidence-backed explanation; ending = a useful takeaway and
 a specific question. Open a small curiosity loop early and resolve it before the
 end. The ending may echo the opening to encourage a natural replay, but must not
-withhold essential information. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style: real
+withhold essential information. Include one brief, natural spoken subscription
+invitation in every Short, tied to the value of the channel (for example, invite
+viewers to subscribe for practical, evidence-based healthy-aging tips for adults
+over 50). Place it after the useful takeaway and before or alongside the closing
+question. Keep it conversational, never desperate or repetitive, and fit the
+entire narration within 70-95 words. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style: real
 people, food, kitchens, gardens, everyday activity and close-up details where
 relevant; avoid generic stock-footage concepts and avoid relying on one repeated
 visual motif. Avoid medical diagnosis, cures, invented statistics,
@@ -446,6 +451,7 @@ Also create exactly ONE horizontal long-form video:
 - Use a human, curiosity-led title promising a clear viewer benefit without academic jargon or clickbait.
 - Include thumbnail_text of 2-4 short words for a clean, high-contrast mobile thumbnail; do not repeat the full title.
 - Evidence-based health education for adults 50+; no diagnosis, cure claims, invented statistics or medication changes.
+- Include one warm, concise spoken invitation to subscribe for more practical, evidence-based healthy-aging guidance, naturally near the conclusion.
 - Use only supplied articles and exact source URLs.
 - Include 12-18 ordered Pexels visual search phrases, description, tags, thumbnail_text (2-4 words) and a suggested pinned_comment question.
 - Required long_video fields: topic,title,script,visual_terms,description,tags,source_urls.
@@ -479,6 +485,8 @@ Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
         "Revise using reviewer feedback when available. Make the first spoken line compelling "
         "immediately, create curiosity without deception, deliver a useful payoff before the end, "
         "and close with a specific audience question plus a natural replay-friendly line. "
+        "Include a short, natural spoken invitation to subscribe for practical, evidence-based "
+        "health tips for adults over 50, without sounding pushy. Keep it within the 70-95 word limit. "
         "Preserve the 2-5 word on-screen hook and pinned-comment question. Keep exactly three Shorts "
         "and exactly one long_video. Shorts must be 70-95 words (aim 78-90), designed for 30-45 "
         "seconds at a clear pace, with no introductions, immediate hooks, specific comment questions, "
@@ -666,7 +674,7 @@ def validate_long_video(result, feed_items, history, shorts):
         raise RuntimeError("Long video must include at least 8 visual search phrases.")
     item["visual_terms"] = terms
     item.setdefault("thumbnail_text", "HEALTH AFTER 50")
-    item.setdefault("pinned_comment", f"What question do you still have about {item['topic']}?")
+    item.setdefault("pinned_comment", f"What question do you still have about {item['topic']}? Subscribe for more practical, evidence-based healthy-aging tips for adults 50+.")
     print(f"Validated long video: {item['title']} ({words} words)")
     return item
 
@@ -870,14 +878,15 @@ def validate_videos(result, feed_items, history, target_count=3):
                 video["description"] = (
                     f"{video['title']}\\n\\n"
                     "This video is for educational purposes only and is not a substitute "
-                    "for professional medical advice."
+                    "for professional medical advice.\n\n"
+                    "Subscribe for practical, evidence-based healthy-aging tips for adults 50+."
                 )
                 print(f"Filled missing description locally: {video.get('title', 'untitled')}")
 
             if not isinstance(video.get("tags"), list):
                 video["tags"] = []
             video.setdefault("on_screen_hook", "DID YOU KNOW?")
-            video.setdefault("pinned_comment", f"What do you think about {video['topic']}? Share your experience below.")
+            video.setdefault("pinned_comment", f"What do you think about {video['topic']}? Share your experience below — and subscribe for more practical health tips for adults 50+.")
 
             topic = normalize(video["topic"])
             title = normalize(video["title"])
@@ -944,7 +953,8 @@ def validate_videos(result, feed_items, history, target_count=3):
             "The script is mandatory plain narration of 70-95 words, not an outline, summary or empty string. "
             "source_urls must contain one or more exact URLs copied from the supplied articles that support the narration. "
             "Include 8-12 ordered Pexels visual search phrases, the educational medical disclaimer in each description, "
-            "and a specific audience question in pinned_comment. "
+            "and a specific audience question in pinned_comment. Add a brief subscribe invitation to each "
+            "description and naturally invite viewers to subscribe in the spoken script. "
             "Return valid JSON only, with exactly this top-level shape: {\"videos\":[{\"topic\":\"...\",\"title\":\"...\",\"script\":\"70-95 spoken words...\",\"visual_terms\":[\"...\"],\"description\":\"...\",\"tags\":[\"...\"],\"source_urls\":[\"exact supplied URL\"],\"on_screen_hook\":\"2-5 words\",\"pinned_comment\":\"...?\"}]} . "
             "Do not omit any required field and do not return markdown fences.\n\n"
             "EXCLUSIONS:\n" + json.dumps(excluded, ensure_ascii=False)
