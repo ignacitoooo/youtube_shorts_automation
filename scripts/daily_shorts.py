@@ -270,10 +270,11 @@ def gemini_text(prompt):
                 url,
                 payload,
                 {"x-goog-api-key": key},
-                # Keep a slow provider from consuming most of the workflow runtime.
-                # Two bounded attempts are followed by the configured fallback model.
-                timeout=180,
-                max_attempts=2,
+                # Gemini can occasionally stall under shared capacity. Allow
+                # three bounded attempts per model before switching to the next
+                # configured model; the workflow itself has a four-hour ceiling.
+                timeout=240,
+                max_attempts=3,
             )
             candidates = data.get("candidates", [])
             if not candidates:
