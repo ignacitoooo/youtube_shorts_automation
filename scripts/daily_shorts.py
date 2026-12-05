@@ -760,6 +760,28 @@ def validate_videos(result, feed_items, history, target_count=3):
     seen_titles = set()
     rejected_topics = set()
     rejected_titles = set()
+    rejected_source_urls = set()
+
+    def topic_is_near_duplicate(candidate):
+        candidate_tokens = {
+            token for token in normalize(candidate).split()
+            if token not in {"the", "and", "for", "with", "your", "can", "could", "does", "help", "health", "healthy", "aging", "older", "adults"}
+        }
+        if not candidate_tokens:
+            return False
+        prior_values = old_topics | seen_topics | rejected_topics
+        for prior in prior_values:
+            prior_tokens = {
+                token for token in normalize(prior).split()
+                if token not in {"the", "and", "for", "with", "your", "can", "could", "does", "help", "health", "healthy", "aging", "older", "adults"}
+            }
+            if not prior_tokens:
+                continue
+            overlap = len(candidate_tokens & prior_tokens)
+            smaller = min(len(candidate_tokens), len(prior_tokens))
+            if smaller and overlap / smaller >= 0.8:
+                return True
+        return False
 
     def inspect_candidates(candidates):
         for video in candidates:
@@ -896,13 +918,19 @@ def validate_videos(result, feed_items, history, target_count=3):
             if not topic or not title:
                 continue
 
-            if topic in old_topics or topic in seen_topics:
-                print(f"Repeated topic rejected: {topic}")
+            if topic in old_topics or topic in seen_topics or topic_is_near_duplicate(topic):
+                print(f"Repeated or near-duplicate topic rejected: {topic}")
                 rejected_topics.add(topic)
+                candidate_sources = video.get("source_urls", [])
+                if isinstance(candidate_sources, list):
+                    rejected_source_urls.update(url for url in candidate_sources if url in allowed_urls)
                 continue
             if title in old_titles or title in seen_titles:
                 print(f"Repeated title rejected: {title}")
                 rejected_titles.add(title)
+                candidate_sources = video.get("source_urls", [])
+                if isinstance(candidate_sources, list):
+                    rejected_source_urls.update(url for url in candidate_sources if url in allowed_urls)
                 continue
 
             source_urls = video["source_urls"]
@@ -943,14 +971,24 @@ def validate_videos(result, feed_items, history, target_count=3):
         excluded = {
             "previous_topics": sorted(old_topics | seen_topics | rejected_topics),
             "previous_titles": sorted(old_titles | seen_titles | rejected_titles),
+            "source_urls_already_used_by_rejected_or_duplicate_ideas": sorted(rejected_source_urls),
         }
+        # Prevent Gemini from repeatedly selecting the same article/topic. If
+        # enough unused research remains, replacements must come from it.
+        replacement_articles = [
+            article for article in feed_items
+            if article.get("url") not in rejected_source_urls
+        ]
+        if len(replacement_articles) < missing:
+            replacement_articles = feed_items
         prompt = (
             "Create exactly " + str(missing) + " replacement YouTube Shorts in natural American English "
             "for adults 50+. These are replacements for rejected duplicate ideas. "
             "Every replacement must use a genuinely NEW topic and a NEW title not present in the exclusion lists. "
-            "Do not repeat or lightly rephrase excluded ideas. Diversify across different health domains "
-            "and avoid repeatedly choosing the same supplement or niche topic; use only subjects directly "
-            "supported by the supplied articles. "
+            "Do not repeat or lightly rephrase excluded ideas, including semantic variants. "
+            "Do not use any URL listed as already used by rejected or duplicate ideas unless no other supplied "
+            "article can support a valid replacement. Choose a different article and a different health domain "
+            "for each replacement; do not make multiple videos about one nutrient, supplement, food, or study. "
             "Each spoken script must be 70-95 words (aim 78-90), designed for 30-45 seconds at a clear pace. Begin with a powerful first-second hook about a recognizable 50+ concern or a supported curiosity gap; no greeting or intro. Build curiosity, explain one clear evidence-backed point, deliver a useful payoff before the end, and close with a specific question. Never exaggerate, frighten or promise a cure. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
             "Use only facts in the supplied articles and exact supplied source URLs. "
             "Do not invent statistics, diagnoses, cures, causal claims or medication advice. "
@@ -966,7 +1004,7 @@ def validate_videos(result, feed_items, history, target_count=3):
             "Do not omit any required field and do not return markdown fences.\n\n"
             "EXCLUSIONS:\n" + json.dumps(excluded, ensure_ascii=False)
             + "\n\nSUPPLIED SOURCE ARTICLES:\n"
-            + json.dumps(feed_items, ensure_ascii=False)
+            + json.dumps(replacement_articles, ensure_ascii=False)
         )
         print(f"Requesting {missing} unique replacement Short(s) from Gemini ({attempt}/5)...")
         generated_text = gemini_text(prompt)
