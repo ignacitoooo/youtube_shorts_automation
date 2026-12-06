@@ -419,6 +419,32 @@ independence and healthy aging. Where supported by research, also cover practica
 concerns such as medicine costs, healthcare decisions and scams targeting older
 adults. Rotate across these pillars instead of forcing every video into one topic.
 Use distinct audience concerns in each batch when the sources support them.
+WINNING-TOPIC STRATEGY: prioritize stories with a strong reason to click for Americans 50+:
+(1) a common problem they recognize immediately, (2) a surprising but well-supported finding,
+(3) a practical test, mistake, habit or overlooked risk, and (4) a clear benefit they can understand.
+Give extra consideration to angles that connect to demonstrated channel interest: muscle strength and
+B12, protein needs after 50, artery/heart health, stiff knees and mobility, everyday food additives,
+supplement safety and kidney health, and simple at-home mobility checks. Treat these as proven
+interest signals, not topics to repeat automatically. Seek fresh adjacent angles and rotate health
+domains. Prefer concrete, specific stories over generic "healthy aging" advice. When multiple
+articles are available, choose the strongest three distinct viewer problems; do not simply follow
+the newest articles or select three stories about supplements.
+TITLE/CLICKABILITY RULES for every Short and the long video:
+- Write a compelling, natural American-English headline that earns the click by making the viewer
+  curious about a specific, relevant payoff.
+- Prefer proven headline angles when supported: "The overlooked reason...", "One mistake...",
+  "What changes after 50...", "Try this simple test...", "The surprising link between...",
+  "What the research found about...". Vary structures; never use the same template repeatedly.
+- Make the audience, problem or benefit clear. Use concrete nouns and meaningful specificity.
+- Create an honest curiosity gap: reveal enough to make the value clear, but leave one useful
+  question unanswered until the video. The video must resolve the promise early and clearly.
+- Avoid vague titles, academic wording, bland labels, sensationalism, fearbait, false urgency,
+  miracle language, unsupported "secret/danger/toxic" claims, and claims stronger than the source.
+- Never invent numbers, patient counts, percentages, timeframes or causal relationships.
+- Keep titles concise and mobile-readable (ideally 45-70 characters for Shorts); use title case
+  naturally, not ALL CAPS. Do not simply copy an article headline.
+- The title, first spoken hook and thumbnail/on-screen hook must reinforce the same promise,
+  without repeating the exact same wording.
 Never invent research or force a topic without a relevant supplied source.
 Create exactly THREE distinct Shorts, each 70-95 spoken words (aim 78-90), in
 natural American English for a US audience. Target 30-45 seconds at a clear,
@@ -450,7 +476,11 @@ Also create exactly ONE horizontal long-form video:
 - 600-750 spoken words, approximately five minutes.
 - A distinct topic not used by any Short.
 - Open with a strong viewer-centered hook (no channel greeting or lengthy setup), then use 3-5 developed sections, practical takeaways and a concise conclusion.
-- Use a human, curiosity-led title promising a clear viewer benefit without academic jargon or clickbait.
+- Use a high-click-intent, human title with a specific 50+ concern and an honest curiosity gap.
+  Prefer a concrete question, overlooked factor, common mistake or practical outcome; keep it
+  compelling and mobile-readable (ideally 45-70 characters). Do not copy the source headline,
+  use generic wording, invent numbers or exaggerate the evidence. The opening hook and thumbnail
+  must deliver on the title's promise; thumbnail_text should add a new curiosity cue, not repeat it.
 - Include thumbnail_text of 2-4 short words for a clean, high-contrast mobile thumbnail; do not repeat the full title.
 - Evidence-based health education for adults 50+; no diagnosis, cure claims, invented statistics or medication changes.
 - Include one warm, concise spoken invitation to subscribe for more practical, evidence-based healthy-aging guidance, naturally near the conclusion.
@@ -484,8 +514,15 @@ Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
         "balance, bladder and digestive health, loneliness, independence, healthcare costs and scams "
         "targeting older adults when supported by the supplied articles. Rotate topics; do not force "
         "protein into every batch. Keep visuals documentary, concrete and varied. "
-        "Revise using reviewer feedback when available. Make the first spoken line compelling "
-        "immediately, create curiosity without deception, deliver a useful payoff before the end, "
+        "Revise using reviewer feedback when available. Select topics using the winning-topic strategy: "
+        "recognizable 50+ problem, surprising source-backed insight, practical test/mistake/habit, "
+        "and a clear viewer payoff. Give weight to demonstrated channel interest in muscle/B12, "
+        "protein after 50, arteries/heart health, knee mobility, food additives, supplement/kidney "
+        "safety and at-home mobility tests, but find fresh adjacent angles and rotate domains. "
+        "Write titles with specific audience relevance and an honest curiosity gap; vary headline "
+        "structures, avoid generic or academic wording, and never exaggerate or invent numbers. "
+        "The title, first spoken hook and thumbnail/on-screen text must align and deliver on one promise. "
+        "Make the first spoken line compelling immediately, create curiosity without deception, deliver a useful payoff before the end, "
         "and close with a specific audience question plus a natural replay-friendly line. "
         "Include a short, natural spoken invitation to subscribe for practical, evidence-based "
         "health tips for adults over 50, without sounding pushy. Place it around seconds 10-15 "
@@ -986,6 +1023,14 @@ def validate_videos(result, feed_items, history, target_count=3):
             "Create exactly " + str(missing) + " replacement YouTube Shorts in natural American English "
             "for adults 50+. These are replacements for rejected duplicate ideas. "
             "Every replacement must use a genuinely NEW topic and a NEW title not present in the exclusion lists. "
+            "Choose high-interest 50+ stories: a recognizable concern plus a surprising source-backed insight, "
+            "practical test, common mistake or overlooked habit and a clear payoff. Favor fresh angles "
+            "adjacent to proven channel interest (muscle/B12, protein, heart/arteries, knee mobility, "
+            "food additives, supplement/kidney safety and home mobility tests), but rotate domains and "
+            "do not repeat the same subject cluster. Titles must be concise, specific, curiosity-led and "
+            "mobile-readable; vary structures, avoid generic/academic phrasing, and never exaggerate, "
+            "invent numbers or promise more than the source supports. Align title, opening hook and "
+            "on-screen hook around one honest promise. "
             "Do not repeat or lightly rephrase excluded ideas, including semantic variants. "
             "Do not use any URL listed as already used by rejected or duplicate ideas unless no other supplied "
             "article can support a valid replacement. Choose a different article and a different health domain "
