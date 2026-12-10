@@ -72,7 +72,10 @@ jobs:
 
           ui = config["ui"]
           ui["video_language"] = "English"
-          ui["voice_name"] = "en-US-GuyNeural"
+          ui["voice_name"] = "en-US-ChristopherNeural"
+          ui["voice_rate"] = 0.92
+          ui["bgm_type"] = "random"
+          ui["bgm_volume"] = 0.08
           ui["subtitle_enabled"] = True
           ui["subtitle_display_mode"] = "word_by_word"
           ui["subtitle_animation"] = "pop_spring"
