@@ -798,23 +798,36 @@ def validate_videos(result, feed_items, history, target_count=3):
     rejected_source_urls = set()
 
     def topic_is_near_duplicate(candidate):
+        # Compare only against real prior publications and already accepted ideas.
+        # Rejected Gemini drafts must not poison the comparison pool: otherwise
+        # one bad batch can cause every later replacement to be rejected.
+        stop_words = {
+            "the", "and", "for", "with", "your", "can", "could", "does",
+            "help", "health", "healthy", "aging", "older", "adults",
+            "after", "over", "under", "from", "that", "this", "what",
+            "when", "why", "how", "their", "about", "into", "using",
+            "simple", "ways", "guide", "tips", "risk", "risks"
+        }
         candidate_tokens = {
             token for token in normalize(candidate).split()
-            if token not in {"the", "and", "for", "with", "your", "can", "could", "does", "help", "health", "healthy", "aging", "older", "adults"}
+            if token not in stop_words and len(token) > 2
         }
         if not candidate_tokens:
             return False
-        prior_values = old_topics | seen_topics | rejected_topics
+        prior_values = old_topics | seen_topics
         for prior in prior_values:
             prior_tokens = {
                 token for token in normalize(prior).split()
-                if token not in {"the", "and", "for", "with", "your", "can", "could", "does", "help", "health", "healthy", "aging", "older", "adults"}
+                if token not in stop_words and len(token) > 2
             }
             if not prior_tokens:
                 continue
-            overlap = len(candidate_tokens & prior_tokens)
-            smaller = min(len(candidate_tokens), len(prior_tokens))
-            if smaller and overlap / smaller >= 0.8:
+            common = candidate_tokens & prior_tokens
+            # A single shared word (e.g. "heart" or "milk") is not enough
+            # to make two health stories duplicates. Require a strong overall
+            # similarity and at least three meaningful shared terms.
+            union = candidate_tokens | prior_tokens
+            if len(common) >= 3 and union and len(common) / len(union) >= 0.72:
                 return True
         return False
 
@@ -1006,16 +1019,15 @@ def validate_videos(result, feed_items, history, target_count=3):
         excluded = {
             "previous_topics": sorted(old_topics | seen_topics | rejected_topics),
             "previous_titles": sorted(old_titles | seen_titles | rejected_titles),
-            "source_urls_already_used_by_rejected_or_duplicate_ideas": sorted(rejected_source_urls),
+            "source_urls_previously_associated_with_rejected_ideas_are_not_forbidden": sorted(rejected_source_urls),
         }
         # Prevent Gemini from repeatedly selecting the same article/topic. If
         # enough unused research remains, replacements must come from it.
-        replacement_articles = [
-            article for article in feed_items
-            if article.get("url") not in rejected_source_urls
-        ]
-        if len(replacement_articles) < missing:
-            replacement_articles = feed_items
+        # A source article may legitimately support several distinct angles.
+        # Do not blacklist an entire article merely because one generated idea
+        # based on it was a duplicate; source allowlisting and script validation
+        # still protect factual traceability.
+        replacement_articles = feed_items
         prompt = (
             "Create exactly " + str(missing) + " replacement YouTube Shorts in natural American English "
             "for adults 50+. These are replacements for rejected duplicate ideas. "
@@ -1029,9 +1041,9 @@ def validate_videos(result, feed_items, history, target_count=3):
             "invent numbers or promise more than the source supports. Align title, opening hook and "
             "on-screen hook around one honest promise. "
             "Do not repeat or lightly rephrase excluded ideas, including semantic variants. "
-            "Do not use any URL listed as already used by rejected or duplicate ideas unless no other supplied "
-            "article can support a valid replacement. Choose a different article and a different health domain "
-            "for each replacement; do not make multiple videos about one nutrient, supplement, food, or study. "
+            "A source article may support more than one genuinely distinct angle; avoid duplicating the same claim, "
+            "not the URL itself. Choose a different health domain where the supplied research allows it, and do not "
+            "make multiple videos about one nutrient, supplement, food, or identical study finding. "
             "Each spoken script must be 70-95 words (aim 78-90), designed for 30-45 seconds at a clear pace. Begin with a powerful first-second hook about a recognizable 50+ concern or a supported curiosity gap; no greeting or intro. Build curiosity, explain one clear evidence-backed point, deliver a useful payoff before the end, and close with a specific question. Never exaggerate, frighten or promise a cure. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
             "Use only facts in the supplied articles and exact supplied source URLs. "
             "Do not invent statistics, diagnoses, cures, causal claims or medication advice. "
