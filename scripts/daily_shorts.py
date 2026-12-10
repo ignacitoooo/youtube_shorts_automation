@@ -1189,10 +1189,10 @@ def render_video(item, index, aspect="9:16", label="Short"):
         "--match-materials-to-script",
 
         "--voice-name",
-        "en-US-GuyNeural",
+        "en-US-ChristopherNeural",
 
         "--voice-rate",
-        "1.05",
+        "0.92",
 
         "--subtitle-enabled",
 
@@ -1221,7 +1221,10 @@ def render_video(item, index, aspect="9:16", label="Short"):
         "1",
 
         "--bgm-type",
-        "none",
+        "random",
+
+        "--bgm-volume",
+        "0.08",
     ]
 
     print(
