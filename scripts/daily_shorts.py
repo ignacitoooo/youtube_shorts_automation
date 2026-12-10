@@ -462,10 +462,7 @@ viewers to subscribe for practical, evidence-based healthy-aging tips for adults
 over 50). Place it around seconds 10-15 of the narration (roughly 25-35 spoken
 words in), after the opening hook and initial reason to care but before the main
 explanation is finished. Do NOT save the subscription request for the ending. Keep it conversational, never desperate or repetitive, and fit the
-entire narration within 70-95 words. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style: real
-people, food, kitchens, gardens, everyday activity and close-up details where
-relevant; avoid generic stock-footage concepts and avoid relying on one repeated
-visual motif. Avoid medical diagnosis, cures, invented statistics,
+entire narration within 70-95 words. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style with deliberate visual variety: alternate relevant real people and everyday-life footage (roughly 2/3 of the sequence) with clear close-up details and simple educational visual assets (roughly 1/3), such as clean medical illustrations, anatomical line drawings, minimal diagrams or tasteful motion graphics when available in the stock library. For health concepts, prefer an understandable visual metaphor or labeled body-part illustration over unrelated lifestyle footage. Keep each search phrase specific to the exact narration beat; avoid generic stock-footage concepts and repeated visual motifs. The renderer uses Pexels stock, so never claim a custom illustration will be generated if no suitable stock asset exists. Avoid medical diagnosis, cures, invented statistics,
 unsupported causal claims, and advice to change medication. Use only supplied
 articles and exact source URLs. Include this disclaimer in every description:
 "This video is for educational purposes only and is not a substitute for professional medical advice."
@@ -513,7 +510,7 @@ Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
         "memory and brain health, sleep, blood sugar and cholesterol, bones, hearing, breathing, "
         "balance, bladder and digestive health, loneliness, independence, healthcare costs and scams "
         "targeting older adults when supported by the supplied articles. Rotate topics; do not force "
-        "protein into every batch. Keep visuals documentary, concrete and varied. "
+        "protein into every batch. Keep visuals documentary, concrete and varied. For Shorts, request an ordered visual sequence that alternates real-life footage with relevant close-ups and simple medical illustration/diagram/motion-graphic search phrases when available; every visual must explain the current spoken beat, not merely decorate it. "
         "Revise using reviewer feedback when available. Select topics using the winning-topic strategy: "
         "recognizable 50+ problem, surprising source-backed insight, practical test/mistake/habit, "
         "and a clear viewer payoff. Give weight to demonstrated channel interest in muscle/B12, "
@@ -1042,7 +1039,7 @@ def validate_videos(result, feed_items, history, target_count=3):
             "Required fields for EVERY Short: topic, title, script, visual_terms, description, tags, source_urls, on_screen_hook, pinned_comment. "
             "The script is mandatory plain narration of 70-95 words, not an outline, summary or empty string. "
             "source_urls must contain one or more exact URLs copied from the supplied articles that support the narration. "
-            "Include 8-12 ordered Pexels visual search phrases, the educational medical disclaimer in each description, "
+            "Include 8-12 ordered Pexels visual search phrases, mixing relevant real-life footage, close-up details and simple medical illustration/diagram/motion-graphic searches when suitable stock assets exist; the educational medical disclaimer in each description, "
             "and a specific audience question in pinned_comment. Add a brief subscribe invitation to each "
             "description. In the spoken script, place the natural subscribe invitation around seconds "
             "10-15 (roughly 25-35 words in), after the hook and initial reason to care, not at the end. "
@@ -1133,6 +1130,49 @@ def validate_mp4(path, expected_aspect):
         f"{duration:.1f}s, aspect {expected_aspect}"
     )
     return True
+
+
+def add_short_hook_overlay(video_path, hook):
+    """Burn a brief, high-contrast opening hook into a Short without altering its audio."""
+    hook = clean_text(hook)
+    if not hook:
+        print("No on-screen hook supplied; keeping the generated subtitles only.")
+        return video_path
+
+    hook_file = video_path.with_name(video_path.stem + ".hook.txt")
+    output_path = video_path.with_name(video_path.stem + ".hooked.mp4")
+    hook_file.write_text(hook[:48], encoding="utf-8")
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    drawtext = (
+        f"drawtext=fontfile={font_path}:textfile='{hook_file.resolve().as_posix()}':"
+        "fontcolor=white:fontsize=54:borderw=4:bordercolor=black:"
+        "box=1:boxcolor=black@0.48:boxborderw=18:"
+        "x=(w-text_w)/2:y=h*0.12:enable='between(t,0,2.8)'"
+    )
+    try:
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(video_path),
+                "-vf", drawtext,
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                "-c:a", "copy", "-movflags", "+faststart", str(output_path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        output_path.replace(video_path)
+        print(f"Opening hook overlay added: {hook}")
+    except subprocess.CalledProcessError as exc:
+        output_path.unlink(missing_ok=True)
+        raise RuntimeError(
+            "Could not add the Short opening-hook overlay: "
+            + (exc.stderr or str(exc))[-1200:]
+        ) from exc
+    finally:
+        hook_file.unlink(missing_ok=True)
+
+    return video_path
 
 
 def render_video(item, index, aspect="9:16", label="Short"):
@@ -1267,6 +1307,9 @@ def render_video(item, index, aspect="9:16", label="Short"):
     )
 
     destination.write_bytes(latest.read_bytes())
+    if aspect == "9:16":
+        add_short_hook_overlay(destination, item.get("on_screen_hook", ""))
+
     validate_mp4(destination, aspect)
 
     print(f"Video file ready: {destination}")
