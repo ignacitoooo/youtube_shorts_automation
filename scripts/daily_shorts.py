@@ -689,14 +689,110 @@ def validate_long_video(result, feed_items, history, shorts):
             raise RuntimeError("Gemini did not provide a complete replacement long_video object.")
         item = candidate
     topic = normalize(item.get("topic", ""))
-    if not topic or topic in excluded_topics:
-        raise RuntimeError("Gemini could not generate a distinct long video topic after five attempts.")
+    sources = item.get("source_urls")
+    valid_sources = (
+        [url for url in sources if url in allowed_urls]
+        if isinstance(sources, list) else []
+    )
 
-    sources = item["source_urls"]
-    if not isinstance(sources, list) or not sources or not set(sources).issubset(allowed_urls):
-        raise RuntimeError("Long video contains missing or unverified source URLs.")
+    # Recovery path: if Gemini ignores exclusions or returns bad URLs, generate
+    # one long video at a time from a single exact feed article. Validation is
+    # still strict: the returned URL must exactly match that article.
+    if not topic or topic in excluded_topics or not valid_sources:
+        historical_sources = {
+            url.strip()
+            for row in history
+            for url in str(row.get("source_urls", "") or "").split()
+            if url.strip().startswith(("https://", "http://"))
+        }
+        stop_words = {
+            "the", "and", "for", "with", "your", "can", "could", "does",
+            "help", "health", "healthy", "aging", "older", "adults", "after",
+            "over", "under", "from", "that", "this", "what", "when", "why",
+            "how", "their", "about", "into", "using", "new", "study"
+        }
 
-    words = len(re.findall(r"\b[\w'-]+\b", item["script"]))
+        def meaningful_tokens(value):
+            return {
+                token for token in normalize(value).split()
+                if len(token) > 2 and token not in stop_words
+            }
+
+        def overlaps_excluded(candidate):
+            tokens = meaningful_tokens(candidate)
+            if not tokens:
+                return True
+            for prior in excluded_topics:
+                prior_tokens = meaningful_tokens(prior)
+                common = tokens & prior_tokens
+                if len(common) >= 3 and len(common) / max(1, len(tokens | prior_tokens)) >= 0.60:
+                    return True
+            return False
+
+        article_candidates = [
+            article for article in feed_items
+            if article.get("url") and not overlaps_excluded(article.get("title", ""))
+        ]
+        article_candidates.sort(
+            key=lambda article: article.get("url") in historical_sources
+        )
+        recovered = None
+        for recovery_index, article in enumerate(article_candidates[:8], 1):
+            prompt = (
+                "Create ONE complete horizontal YouTube health video for American adults 50+ "
+                "using ONLY the single research article below. This is a recovery from a rejected "
+                "topic/source, so choose a clearly distinct, specific angle from the exclusions. "
+                "Return JSON only with one object named long_video containing: topic,title,script,"
+                "visual_terms,description,tags,source_urls. The script MUST be 600-750 spoken "
+                "words. Include 12-18 ordered Pexels visual search phrases. Copy the exact article "
+                "URL verbatim into source_urls. Do not use any other source and do not invent facts, "
+                "statistics, diagnoses, cures, causal claims or medication advice. Include a natural "
+                "subscribe invitation near the conclusion and the educational medical disclaimer.\\n\\n"
+                "EXCLUDED TOPICS: " + json.dumps(sorted(excluded_topics), ensure_ascii=False)
+                + "\\n\\nSINGLE VERIFIED ARTICLE:\\n"
+                + json.dumps(article, ensure_ascii=False)
+            )
+            print(
+                f"Targeted long-video recovery from one verified article "
+                f"({recovery_index}/8): {article.get('title', '')}"
+            )
+            try:
+                generated = parse_gemini_json(
+                    gemini_text(prompt), f"targeted long video {recovery_index}"
+                )
+                candidate = generated.get("long_video", generated)
+                candidate_topic = normalize(candidate.get("topic", "")) if isinstance(candidate, dict) else ""
+                candidate_sources = candidate.get("source_urls") if isinstance(candidate, dict) else None
+                if (
+                    not candidate_topic
+                    or overlaps_excluded(candidate_topic)
+                    or not isinstance(candidate_sources, list)
+                    or article["url"] not in candidate_sources
+                    or not all(url in allowed_urls for url in candidate_sources)
+                    or not all(candidate.get(key) for key in required)
+                ):
+                    print("Targeted long-video candidate failed topic, field or source validation.")
+                    continue
+                candidate["source_urls"] = [article["url"]]
+                recovered = candidate
+                break
+            except Exception as exc:
+                print(f"Targeted long-video recovery attempt failed safely: {exc}")
+
+        if recovered is None:
+            raise RuntimeError(
+                "Could not generate a distinct long video with an exact verified source "
+                "after eight article-targeted attempts. Nothing will be uploaded."
+            )
+        item = recovered
+        topic = normalize(item.get("topic", ""))
+        valid_sources = list(item["source_urls"])
+
+    # Keep only exact allowlisted source URLs. Invented URLs are never accepted.
+    item["source_urls"] = valid_sources
+    sources = valid_sources
+
+    words = len(re.findall(r"\\b[\\w'-]+\\b", item["script"]))
     if not 600 <= words <= 750:
         print(f"Long video script has {words} words; requesting Gemini expansion.")
         item = repair_long_video_script(item, feed_items, sources)
