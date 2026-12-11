@@ -390,7 +390,7 @@ def repair_content_json(raw_text, articles, stage):
         "Convert the response below into valid JSON only. Preserve its factual content and "
         "source URLs; do not add facts. Required exact shape: "
         '{"videos":[THREE Short objects with topic,title,script,visual_terms,description,tags,source_urls,on_screen_hook,pinned_comment]}. '
-        "Each script must be 70-95 spoken words. Return no Markdown fences or commentary.\n\n"
+        "Each script must be 70-95 spoken words. There is no long_video field. Return no Markdown fences or commentary.\n\n"
         "Allowed source articles and URLs:\n" + json.dumps(articles, ensure_ascii=False)
         + "\n\nMalformed response:\n" + (raw_text or "")[:24000]
     )
