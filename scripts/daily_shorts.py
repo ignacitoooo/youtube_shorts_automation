@@ -381,9 +381,7 @@ def parse_gemini_json(text, stage):
 
 def ensure_content_shape(value, stage):
     if not isinstance(value.get("videos"), list) or len(value["videos"]) != 3:
-        raise RuntimeError(f"Gemini {stage} response must contain exactly three videos.")
-    if not isinstance(value.get("long_video"), dict):
-        raise RuntimeError(f"Gemini {stage} response must contain a long_video object.")
+        raise RuntimeError(f"Gemini {stage} response must contain exactly three Shorts.")
     return value
 
 
@@ -391,9 +389,8 @@ def repair_content_json(raw_text, articles, stage):
     repair_prompt = (
         "Convert the response below into valid JSON only. Preserve its factual content and "
         "source URLs; do not add facts. Required exact shape: "
-        '{"videos":[THREE objects with topic,title,script,visual_terms,description,tags,source_urls],'
-        '"long_video":{"topic","title","script","visual_terms","description","tags","source_urls"}}. '
-        "The long_video script must be 600-750 words. Return no Markdown fences or commentary.\n\n"
+        '{"videos":[THREE Short objects with topic,title,script,visual_terms,description,tags,source_urls,on_screen_hook,pinned_comment]}. '
+        "Each script must be 70-95 spoken words. Return no Markdown fences or commentary.\n\n"
         "Allowed source articles and URLs:\n" + json.dumps(articles, ensure_ascii=False)
         + "\n\nMalformed response:\n" + (raw_text or "")[:24000]
     )
@@ -429,7 +426,7 @@ interest signals, not topics to repeat automatically. Seek fresh adjacent angles
 domains. Prefer concrete, specific stories over generic "healthy aging" advice. When multiple
 articles are available, choose the strongest three distinct viewer problems; do not simply follow
 the newest articles or select three stories about supplements.
-TITLE/CLICKABILITY RULES for every Short and the long video:
+TITLE/CLICKABILITY RULES for every Short:
 - Write a compelling, natural American-English headline that earns the click by making the viewer
   curious about a specific, relevant payoff.
 - Prefer proven headline angles when supported: "The overlooked reason...", "One mistake...",
@@ -469,23 +466,7 @@ articles and exact source URLs. Include this disclaimer in every description:
 Each Short object must contain topic,title,script,visual_terms,description,tags,source_urls,on_screen_hook,pinned_comment. The long_video object must contain topic,title,script,visual_terms,description,tags,source_urls,thumbnail_text,pinned_comment.
 Avoid these prior topics/titles: {json.dumps(previous, ensure_ascii=False)}
 Research articles: {json.dumps(feed_items, ensure_ascii=False)}
-Also create exactly ONE horizontal long-form video:
-- 600-750 spoken words, approximately five minutes.
-- A distinct topic not used by any Short.
-- Open with a strong viewer-centered hook (no channel greeting or lengthy setup), then use 3-5 developed sections, practical takeaways and a concise conclusion.
-- Use a high-click-intent, human title with a specific 50+ concern and an honest curiosity gap.
-  Prefer a concrete question, overlooked factor, common mistake or practical outcome; keep it
-  compelling and mobile-readable (ideally 45-70 characters). Do not copy the source headline,
-  use generic wording, invent numbers or exaggerate the evidence. The opening hook and thumbnail
-  must deliver on the title's promise; thumbnail_text should add a new curiosity cue, not repeat it.
-- Include thumbnail_text of 2-4 short words for a clean, high-contrast mobile thumbnail; do not repeat the full title.
-- Evidence-based health education for adults 50+; no diagnosis, cure claims, invented statistics or medication changes.
-- Include one warm, concise spoken invitation to subscribe for more practical, evidence-based healthy-aging guidance, naturally near the conclusion.
-- Use only supplied articles and exact source URLs.
-- Include 12-18 ordered Pexels visual search phrases, description, tags, thumbnail_text (2-4 words) and a suggested pinned_comment question.
-- Required long_video fields: topic,title,script,visual_terms,description,tags,source_urls.
-Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
-"""
+Return JSON only in the shape {{"videos":[THREE Short objects]}}.\n"""
     print("Gemini is drafting three health Shorts...")
     draft_text = gemini_text(prompt)
     try:
@@ -525,13 +506,14 @@ Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
         "health tips for adults over 50, without sounding pushy. Place it around seconds 10-15 "
         "(roughly 25-35 spoken words in), after the hook and initial reason to care, not at the ending. "
         "Keep it within the 70-95 word limit. "
-        "Preserve the 2-5 word on-screen hook and pinned-comment question. Keep exactly three Shorts "
-        "and exactly one long_video. Shorts must be 70-95 words (aim 78-90), designed for 30-45 "
-        "seconds at a clear pace, with no introductions, immediate hooks, specific comment questions, "
-        "on-screen hook text and pinned-comment questions. The long_video must be "
-        "600-750 words for approximately five minutes of narration, with fields "
-        "topic,title,script,visual_terms,description,tags,source_urls. Use only exact source URLs "
-        "present in supplied articles. Do not introduce unsupported claims. Return JSON only.\n\n"
+        "Preserve the 2-5 word on-screen hook and pinned-comment question. Keep exactly three Shorts, "
+        "each 70-95 words (aim 78-90), designed for 30-45 seconds at a clear pace. Start with the "
+        "strongest supported problem, surprising finding or useful outcome in the first sentence; "
+        "no introductions. Build a recognizable series identity around practical health after 50, "
+        "while ensuring each Short stands alone and covers a distinct angle. End with one easy, "
+        "specific question that invites viewers to share their experience. Use only exact source URLs "
+        "present in supplied articles. Do not introduce unsupported claims. Return JSON only with "
+        "exactly one top-level field: videos.\n\n"
         "ARTICLES:\n" + json.dumps(feed_items, ensure_ascii=False)
         + "\n\nDRAFT:\n" + json.dumps(draft, ensure_ascii=False)
         + "\n\nGROK REVIEW:\n" + review
@@ -547,296 +529,6 @@ Return JSON only in the shape {{"videos":[...],"long_video":{{...}}}}.
 # ============================================================
 # CHECK NEW TOPICS
 # ============================================================
-
-def repair_long_video_script(item, feed_items, valid_urls):
-    """Append a source-grounded continuation; never rely on a full-script rewrite."""
-    articles_by_url = {
-        article["url"]: article
-        for article in feed_items
-        if article.get("url") in valid_urls
-    }
-    if not articles_by_url or not valid_urls:
-        raise RuntimeError(
-            f"Cannot repair long video without verified supplied sources: {item.get('title', 'untitled')}"
-        )
-
-    script = item["script"].strip()
-    for attempt in range(1, 6):
-        current_words = len(re.findall(r"\b[\w'-]+\b", script))
-        if 600 <= current_words <= 750:
-            item["script"] = script
-            item["source_urls"] = list(valid_urls)
-            print(f"Long video script repaired: {current_words} words; verified sources preserved.")
-            return item
-        if current_words > 750:
-            raise RuntimeError(
-                f"Long video script has {current_words} words after repair; expected 600-750. Nothing will be uploaded."
-            )
-
-        # Aim for a modest addition. The previous 120-word minimum caused
-        # overshoots when Gemini returned a much longer continuation than requested.
-        target_addition = max(100, min(180, 680 - current_words))
-        prompt = (
-            "Continue the narration below. Do NOT rewrite or summarize the existing script. "
-            "Return JSON only with exactly one string field named continuation. "
-            f"Write approximately {target_addition} new words, as 1-2 coherent paragraphs, "
-            "that can be appended directly to the end of the existing narration. "
-            f"The completed combined script should be about 650-690 words. "
-            f"Keep the continuation under {max(1, 750 - current_words)} words; "
-            "the completed script must never exceed 750 words. "
-            "Add useful explanation, context, practical implications and a natural conclusion. "
-            "Use ONLY facts explicitly supported by the verified source articles below. "
-            "Do not invent statistics, diagnoses, cures, causal claims or medication advice. "
-            "Do not repeat existing points or add, remove or change sources. "
-            "If the sources do not support more detail, explain relevant limitations rather than inventing facts.\n\n"
-            "TITLE: " + item["title"] + "\n"
-            "TOPIC: " + item["topic"] + "\n"
-            "VERIFIED SOURCE ARTICLES:\n"
-            + json.dumps(list(articles_by_url.values()), ensure_ascii=False)
-            + "\n\nEXISTING SCRIPT (continue from its ending):\n" + script
-        )
-        print(
-            f"Requesting evidence-based long-video continuation ({attempt}/5); "
-            f"current length: {current_words} words."
-        )
-        repaired = parse_gemini_json(
-            gemini_text(prompt),
-            f"Long video continuation {attempt}"
-        )
-        continuation = repaired.get("continuation")
-        if not isinstance(continuation, str) or not continuation.strip():
-            print("Gemini returned no usable continuation.")
-            continue
-
-        # Enforce the hard word limit locally: Gemini can exceed its requested
-        # length substantially. Keep only complete sentences that fit the budget.
-        max_additional_words = 750 - current_words
-        sentences = re.split(r"(?<=[.!?])\s+", continuation.strip())
-        accepted_parts = []
-        accepted_count = 0
-        for sentence in sentences:
-            sentence_count = len(re.findall(r"\b[\w'-]+\b", sentence))
-            if accepted_count + sentence_count > max_additional_words:
-                break
-            accepted_parts.append(sentence)
-            accepted_count += sentence_count
-
-        bounded_continuation = " ".join(accepted_parts).strip()
-        if not bounded_continuation:
-            print("Gemini continuation did not fit the remaining word budget.")
-            continue
-
-        script = script + "\n\n" + bounded_continuation
-        new_count = len(re.findall(r"\b[\w'-]+\b", script))
-        print(f"Combined long-video script now has {new_count} words after enforcing the 750-word limit.")
-        if 600 <= new_count <= 750:
-            item["script"] = script
-            item["source_urls"] = list(valid_urls)
-            print("Long video continuation accepted; verified sources preserved.")
-            return item
-
-    final_count = len(re.findall(r"\b[\w'-]+\b", script))
-    raise RuntimeError(
-        f"Gemini could not produce a 600-750 word long video after five continuation attempts; "
-        f"final count: {final_count}. Nothing will be uploaded."
-    )
-
-def validate_long_video(result, feed_items, history, shorts):
-    item = result.get("long_video")
-    # Topic is classification metadata; use the title as a fallback if omitted.
-    if isinstance(item, dict) and not item.get("topic") and item.get("title"):
-        item["topic"] = item["title"].strip()
-        print(f"Derived missing long-video topic from title: {item['title']}")
-    required = ["topic", "title", "script", "visual_terms", "description", "source_urls", "tags"]
-    if not isinstance(item, dict) or not all(item.get(key) for key in required):
-        raise RuntimeError("Gemini did not provide a complete long_video object.")
-
-    allowed_urls = {article["url"] for article in feed_items}
-    short_topics = {normalize(short.get("topic", "")) for short in shorts}
-    old_topics = {normalize(row.get("topic", "")) for row in history}
-    excluded_topics = short_topics | old_topics
-
-    # Gemini can occasionally ignore the distinct-topic instruction. Ask it for
-    # a genuinely different long-form concept instead of aborting the workflow.
-    for attempt in range(1, 6):
-        topic = normalize(item.get("topic", ""))
-        if topic and topic not in excluded_topics:
-            break
-        print(f"Long video topic duplicates a Short or previous publication; requesting a new topic ({attempt}/5).")
-        prompt = (
-            "Create ONE replacement horizontal YouTube health video for adults 50+ in natural American English. "
-            "Its topic AND title must be clearly distinct from every excluded topic/title below and from one another. "
-            "Do not merely rephrase an excluded topic. Choose a different evidence-based health subject supported "
-            "by the supplied articles. Return JSON only with one object named long_video containing exactly these "
-            "fields: topic,title,script,visual_terms,description,tags,source_urls. "
-            "The spoken script must be 600-750 words. Include 12-18 useful ordered Pexels visual search phrases. "
-            "Use only exact source URLs from the supplied articles. Do not invent facts, statistics, diagnoses, "
-            "cures, causal claims or medication advice. Include the educational medical disclaimer in description.\n\n"
-            "EXCLUDED TOPICS AND TITLES:\n" + json.dumps({
-                "topics": sorted(excluded_topics),
-                "previous_publications": [
-                    {"topic": row.get("topic", ""), "title": row.get("title", "")}
-                    for row in history[-500:]
-                ],
-                "shorts": [{"topic": s.get("topic", ""), "title": s.get("title", "")} for s in shorts],
-            }, ensure_ascii=False)
-            + "\n\nSUPPLIED SOURCE ARTICLES:\n"
-            + json.dumps(feed_items, ensure_ascii=False)
-        )
-        replacement = parse_gemini_json(gemini_text(prompt), f"replacement long video {attempt}")
-        candidate = replacement.get("long_video", replacement)
-        if not isinstance(candidate, dict) or not all(candidate.get(key) for key in required):
-            raise RuntimeError("Gemini did not provide a complete replacement long_video object.")
-        item = candidate
-    topic = normalize(item.get("topic", ""))
-    sources = item.get("source_urls")
-    valid_sources = (
-        [url for url in sources if url in allowed_urls]
-        if isinstance(sources, list) else []
-    )
-
-    # Recovery path: if Gemini ignores exclusions or returns bad URLs, generate
-    # one long video at a time from a single exact feed article. Validation is
-    # still strict: the returned URL must exactly match that article.
-    if not topic or topic in excluded_topics or not valid_sources:
-        historical_sources = {
-            url.strip()
-            for row in history
-            for url in str(row.get("source_urls", "") or "").split()
-            if url.strip().startswith(("https://", "http://"))
-        }
-        stop_words = {
-            "the", "and", "for", "with", "your", "can", "could", "does",
-            "help", "health", "healthy", "aging", "older", "adults", "after",
-            "over", "under", "from", "that", "this", "what", "when", "why",
-            "how", "their", "about", "into", "using", "new", "study"
-        }
-
-        def meaningful_tokens(value):
-            return {
-                token for token in normalize(value).split()
-                if len(token) > 2 and token not in stop_words
-            }
-
-        def overlaps_excluded(candidate):
-            tokens = meaningful_tokens(candidate)
-            if not tokens:
-                return True
-            for prior in excluded_topics:
-                prior_tokens = meaningful_tokens(prior)
-                common = tokens & prior_tokens
-                if len(common) >= 3 and len(common) / max(1, len(tokens | prior_tokens)) >= 0.60:
-                    return True
-            return False
-
-        health_terms = {
-            "heart", "blood", "pressure", "cancer", "brain", "memory", "sleep",
-            "exercise", "muscle", "protein", "vitamin", "nutrition", "diet",
-            "food", "kidney", "arthritis", "joint", "pain", "bone", "hearing",
-            "vision", "diabetes", "glucose", "cholesterol", "infection",
-            "virus", "vaccine", "immune", "nerve", "health", "disease",
-            "aging", "mobility", "balance", "fall", "medication", "drug",
-            "inflammation", "obesity", "walking", "fitness", "lung", "breathing"
-        }
-        administrative_terms = {
-            "leadership", "appointed", "appointment", "named director",
-            "new director", "chief executive", "ceo", "hospital corridor",
-            "maternity overhaul", "political talks", "inquiry recommendations"
-        }
-        article_candidates = []
-        for article in feed_items:
-            if not article.get("url"):
-                continue
-            article_text = normalize(
-                str(article.get("title", "")) + " " + str(article.get("summary", ""))
-            )
-            article_tokens = set(article_text.split())
-            if not (article_tokens & health_terms):
-                continue
-            if any(term in article_text for term in administrative_terms):
-                continue
-            if overlaps_excluded(article.get("title", "")):
-                continue
-            article_candidates.append(article)
-        article_candidates.sort(
-            key=lambda article: article.get("url") in historical_sources
-        )
-        recovered = None
-        for recovery_index, article in enumerate(article_candidates[:8], 1):
-            prompt = (
-                "Create ONE complete horizontal YouTube health video for American adults 50+ "
-                "using ONLY the single research article below. This is a recovery from a rejected "
-                "topic/source, so choose a clearly distinct, specific angle from the exclusions. "
-                "Return JSON only with one object named long_video containing: topic,title,script,"
-                "visual_terms,description,tags,source_urls. The script MUST be 600-750 spoken "
-                "words. Include 12-18 ordered Pexels visual search phrases. Copy the exact article "
-                "URL verbatim into source_urls. Do not use any other source and do not invent facts, "
-                "statistics, diagnoses, cures, causal claims or medication advice. Include a natural "
-                "subscribe invitation near the conclusion and the educational medical disclaimer.\\n\\n"
-                "EXCLUDED TOPICS: " + json.dumps(sorted(excluded_topics), ensure_ascii=False)
-                + "\\n\\nSINGLE VERIFIED ARTICLE:\\n"
-                + json.dumps(article, ensure_ascii=False)
-            )
-            print(
-                f"Targeted long-video recovery from one verified article "
-                f"({recovery_index}/8): {article.get('title', '')}"
-            )
-            try:
-                generated = parse_gemini_json(
-                    gemini_text(prompt), f"targeted long video {recovery_index}"
-                )
-                candidate = generated.get("long_video", generated)
-                candidate_topic = normalize(candidate.get("topic", "")) if isinstance(candidate, dict) else ""
-                candidate_sources = candidate.get("source_urls") if isinstance(candidate, dict) else None
-                if (
-                    not candidate_topic
-                    or overlaps_excluded(candidate_topic)
-                    or not isinstance(candidate_sources, list)
-                    or article["url"] not in candidate_sources
-                    or not all(url in allowed_urls for url in candidate_sources)
-                    or not all(candidate.get(key) for key in required)
-                ):
-                    print("Targeted long-video candidate failed topic, field or source validation.")
-                    continue
-                candidate["source_urls"] = [article["url"]]
-                recovered = candidate
-                break
-            except Exception as exc:
-                print(f"Targeted long-video recovery attempt failed safely: {exc}")
-
-        if recovered is None:
-            raise RuntimeError(
-                "Could not generate a distinct long video with an exact verified source "
-                "after eight article-targeted attempts. Nothing will be uploaded."
-            )
-        item = recovered
-        topic = normalize(item.get("topic", ""))
-        valid_sources = list(item["source_urls"])
-
-    # Keep only exact allowlisted source URLs. Invented URLs are never accepted.
-    item["source_urls"] = valid_sources
-    sources = valid_sources
-
-    words = len(re.findall(r"\b[\w\'-]+\b", item["script"]))
-    if not 600 <= words <= 750:
-        print(f"Long video script has {words} words; requesting Gemini expansion.")
-        item = repair_long_video_script(item, feed_items, sources)
-        words = len(re.findall(r"\b[\w'-]+\b", item["script"]))
-
-    if not 600 <= words <= 750:
-        raise RuntimeError(f"Long video script has {words} words; expected 600-750.")
-
-    terms = item["visual_terms"]
-    if isinstance(terms, str):
-        terms = [term.strip() for term in terms.split(",") if term.strip()]
-    if not isinstance(terms, list) or len(terms) < 8:
-        raise RuntimeError("Long video must include at least 8 visual search phrases.")
-    item["visual_terms"] = terms
-    item.setdefault("thumbnail_text", "HEALTH AFTER 50")
-    item.setdefault("pinned_comment", f"What question do you still have about {item['topic']}? Subscribe for more practical, evidence-based healthy-aging tips for adults 50+.")
-    print(f"Validated long video: {item['title']} ({words} words)")
-    return item
-
 
 def repair_short_script(video, feed_items, valid_urls):
     """Regenerate an out-of-range Short script without changing its verified sources."""
@@ -1764,7 +1456,7 @@ def main():
 
     print("=" * 60)
     print("THE HEALTHY YEARS 404")
-    print("DAILY RESEARCH - GEMINI - YOUTUBE SHORTS + LONG VIDEO")
+    print("DAILY RESEARCH - GEMINI - THREE YOUTUBE SHORTS")
     print("=" * 60)
 
     dry_run = os.getenv("DRY_RUN", "true").strip().lower() in {"1", "true", "yes"}
@@ -1777,10 +1469,21 @@ def main():
     history = load_history()
     print(f"Loaded {len(history)} previous publications.")
 
-    # One durable queue for every format. Legacy queue entries without a
-    # format marker are treated as Shorts for backwards compatibility.
+    # Shorts-only publishing: keep a three-Short daily batch.
     pending = load_pending()
-    videos = list(pending)
+    legacy_long_count = sum(
+        1 for item in pending if item.get("_video_format", "short") == "long"
+    )
+    videos = [
+        dict(item) for item in pending
+        if item.get("_video_format", "short") == "short"
+    ]
+    if legacy_long_count:
+        print(
+            f"Ignoring {legacy_long_count} legacy horizontal video(s); "
+            "the channel is now Shorts-only."
+        )
+
     retry_pending_only = (
         os.getenv("RETRY_PENDING_ONLY", "false").strip().lower()
         in {"1", "true", "yes"}
@@ -1789,73 +1492,35 @@ def main():
     if retry_pending_only:
         if not videos:
             raise RuntimeError(
-                "RETRY_PENDING_ONLY is enabled but the pending queue is empty."
+                "RETRY_PENDING_ONLY is enabled but the pending Shorts queue is empty."
             )
-        print(
-            "RETRY_PENDING_ONLY enabled: processing the existing queue "
-            "without researching or generating additional videos."
-        )
+        print("RETRY_PENDING_ONLY enabled: processing the existing Shorts queue only.")
     else:
-        # A pending horizontal video must never suppress the daily Shorts batch.
-        # Top up the queue independently by format: keep pending items, add Shorts
-        # until there are three, and add one horizontal video only if none is queued.
-        pending_shorts = [
-            item for item in videos
-            if item.get("_video_format", "short") == "short"
-        ]
-        has_pending_long = any(
-            item.get("_video_format", "short") == "long"
-            for item in videos
-        )
-
         if videos:
-            print(f"Found {len(videos)} pending video(s); retrying them first.")
-        if len(pending_shorts) < 3 or not has_pending_long:
+            print(f"Found {len(videos)} pending Short(s); retrying them first.")
+        if len(videos) < 3:
             feed_items = get_research()
             result = call_openrouter(feed_items, history)
-
-            missing_shorts = max(0, 3 - len(pending_shorts))
-            if missing_shorts:
-                print(
-                    f"Queue contains {len(pending_shorts)} pending Short(s); "
-                    f"generating {missing_shorts} additional Short(s)."
-                )
-                new_shorts = validate_videos(
-                    result, feed_items, history, target_count=missing_shorts
-                )
-                for item in new_shorts:
-                    queued = dict(item)
-                    queued["_video_format"] = "short"
-                    videos.append(queued)
-
-            if not has_pending_long:
-                print("No horizontal video is pending; generating one.")
-                current_shorts = [
-                    item for item in videos
-                    if item.get("_video_format", "short") == "short"
-                ]
-                long_video = validate_long_video(
-                    result, feed_items, history, current_shorts
-                )
-                queued_long = dict(long_video)
-                queued_long["_video_format"] = "long"
-                videos.append(queued_long)
+            missing_shorts = 3 - len(videos)
+            print(f"Generating {missing_shorts} additional Short(s) to reach three.")
+            new_shorts = validate_videos(
+                result, feed_items, history, target_count=missing_shorts
+            )
+            for item in new_shorts:
+                queued = dict(item)
+                queued["_video_format"] = "short"
+                videos.append(queued)
 
     if len(videos) == 0:
         raise RuntimeError("No videos available to process.")
 
-    # Publish the long-form video first so every Short can carry its direct URL.
-    videos.sort(key=lambda item: 0 if item.get("_video_format", "short") == "long" else 1)
     save_pending(videos)
     youtube = None if dry_run else make_youtube_client()
     queued_videos = list(videos)
-    long_video_url = None
 
     for index, item in enumerate(queued_videos, 1):
-        video_format = item.get("_video_format", "short")
-        is_long = video_format == "long"
-        aspect = "16:9" if is_long else "9:16"
-        label = "Long video" if is_long else "Short"
+        aspect = "9:16"
+        label = "Short"
 
         print("")
         print(f"PROCESSING VIDEO {index}/{len(videos)} ({label})")
@@ -1872,23 +1537,11 @@ def main():
                 print(f"DRY RUN: rendered and validated, not uploaded: {video_path}")
                 continue
 
-            if not is_long and long_video_url:
-                item["description"] = (
-                    item.get("description", "").rstrip()
-                    + "\n\nWatch the full explanation: " + long_video_url
-                )[:5000]
-                print(f"Added full-video link to Short description: {long_video_url}")
             video_id, video_url = upload_one(youtube, item, video_path)
-            if is_long:
-                long_video_url = video_url
-                print(f"LONG VIDEO LINK FOR SHORTS: {long_video_url}")
             print("PINNED COMMENT TO ADD IN YOUTUBE STUDIO: " + str(item.get("pinned_comment", "")))
-            if is_long:
-                print("LONG VIDEO THUMBNAIL TEXT SUGGESTION: " + str(item.get("thumbnail_text", "")))
             append_history(item, video_id, video_url)
 
-            # Remove each successful upload immediately; preserve all remaining
-            # videos, including a horizontal video, if a later upload fails.
+            # Remove each successful Short immediately; preserve the remaining queue.
             save_pending(queued_videos[index:])
 
         except HttpError as exc:
