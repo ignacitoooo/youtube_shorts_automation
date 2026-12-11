@@ -1078,10 +1078,92 @@ def validate_videos(result, feed_items, history, target_count=3):
         if len(accepted) == before_count:
             print("No new valid Shorts accepted in this replacement attempt.")
 
+    # Last-resort, source-targeted recovery: Gemini often repeats a familiar
+    # story when asked for several replacements at once. Generate one Short at
+    # a time from a specific research article that has not appeared in channel
+    # history. This increases topic diversity without weakening duplicate or
+    # exact-source validation.
+    if len(accepted) < target_count:
+        historical_source_urls = set()
+        for row in history:
+            raw_sources = str(row.get("source_urls", "") or "")
+            historical_source_urls.update(
+                url.strip() for url in raw_sources.split()
+                if url.strip().startswith(("https://", "http://"))
+            )
+
+        fresh_articles = []
+        seen_article_urls = set()
+        for article in feed_items:
+            url = article.get("url", "")
+            if not url or url in seen_article_urls:
+                continue
+            seen_article_urls.add(url)
+            if url not in historical_source_urls and url not in rejected_source_urls:
+                fresh_articles.append(article)
+
+        # If today's feeds contain too few never-used URLs, allow previously
+        # cited articles as a second tier, but still request a different angle.
+        fallback_articles = [
+            article for article in feed_items
+            if article.get("url") and article.get("url") not in rejected_source_urls
+        ]
+        article_pool = fresh_articles + [
+            article for article in fallback_articles
+            if article.get("url") not in {item.get("url") for item in fresh_articles}
+        ]
+
+        for recovery_index, article in enumerate(article_pool[:8], 1):
+            if len(accepted) >= target_count:
+                break
+            missing = target_count - len(accepted)
+            focused_prompt = (
+                "Create exactly ONE complete YouTube Short for American adults aged 50+ "
+                "using ONLY the single research article supplied below. This is a targeted "
+                "recovery because earlier batches repeated existing channel topics. "
+                "Choose a specific, useful angle that is genuinely different from every "
+                "excluded topic and title. Do not recycle a prior claim or merely rename it. "
+                "Return JSON only with a top-level videos array containing exactly one object. "
+                "Required fields: topic,title,script,visual_terms,description,tags,source_urls,"
+                "on_screen_hook,pinned_comment. The narration must be 70-95 words, natural "
+                "American English, start with a strong first-second hook, explain one "
+                "evidence-backed point, give a useful takeaway and end with a specific question. "
+                "Include a brief natural subscribe invitation around the middle. Use the exact "
+                "article URL below in source_urls. Do not add facts, statistics, causal claims, "
+                "diagnoses, cures or medical advice not supported by this article. "
+                "Use 8-12 specific Pexels search phrases with visual variety. "
+                "The topic must not be a semantic duplicate of the exclusions.\n\n"
+                "EXCLUDED TOPICS AND TITLES:\n"
+                + json.dumps({
+                    "topics": sorted(old_topics | seen_topics | rejected_topics),
+                    "titles": sorted(old_titles | seen_titles | rejected_titles),
+                }, ensure_ascii=False)
+                + "\n\nSINGLE ALLOWED ARTICLE:\n"
+                + json.dumps(article, ensure_ascii=False)
+            )
+            print(
+                f"Targeted recovery: requesting one Short from a "
+                f"{'new' if article.get('url') not in historical_source_urls else 'previously cited'} "
+                f"research article ({recovery_index}/8)..."
+            )
+            try:
+                targeted = parse_gemini_json(
+                    gemini_text(focused_prompt),
+                    f"targeted replacement Short {recovery_index}",
+                )
+                candidates = targeted.get("videos", [])
+                if isinstance(candidates, list):
+                    inspect_candidates(candidates[:1])
+                if len(accepted) < target_count:
+                    print("Targeted article did not produce a new valid Short; moving to the next article.")
+            except Exception as exc:
+                print(f"Targeted replacement attempt {recovery_index} failed safely: {exc}")
+
     if len(accepted) != target_count:
         raise RuntimeError(
-            f"Only {len(accepted)} of {target_count} requested valid unique Shorts passed validation after five bounded replacement attempts. "
-            "Duplicate and source protections remain enabled. Nothing will be uploaded."
+            f"Only {len(accepted)} of {target_count} requested valid unique Shorts passed "
+            "after five batch attempts and up to eight article-targeted attempts. "
+            "Duplicate and exact-source protections remain enabled. Nothing will be uploaded."
         )
 
     return accepted
