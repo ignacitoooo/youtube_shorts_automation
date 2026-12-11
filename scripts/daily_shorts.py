@@ -729,10 +729,35 @@ def validate_long_video(result, feed_items, history, shorts):
                     return True
             return False
 
-        article_candidates = [
-            article for article in feed_items
-            if article.get("url") and not overlaps_excluded(article.get("title", ""))
-        ]
+        health_terms = {
+            "heart", "blood", "pressure", "cancer", "brain", "memory", "sleep",
+            "exercise", "muscle", "protein", "vitamin", "nutrition", "diet",
+            "food", "kidney", "arthritis", "joint", "pain", "bone", "hearing",
+            "vision", "diabetes", "glucose", "cholesterol", "infection",
+            "virus", "vaccine", "immune", "nerve", "health", "disease",
+            "aging", "mobility", "balance", "fall", "medication", "drug",
+            "inflammation", "obesity", "walking", "fitness", "lung", "breathing"
+        }
+        administrative_terms = {
+            "leadership", "appointed", "appointment", "named director",
+            "new director", "chief executive", "ceo", "hospital corridor",
+            "maternity overhaul", "political talks", "inquiry recommendations"
+        }
+        article_candidates = []
+        for article in feed_items:
+            if not article.get("url"):
+                continue
+            article_text = normalize(
+                str(article.get("title", "")) + " " + str(article.get("summary", ""))
+            )
+            article_tokens = set(article_text.split())
+            if not (article_tokens & health_terms):
+                continue
+            if any(term in article_text for term in administrative_terms):
+                continue
+            if overlaps_excluded(article.get("title", "")):
+                continue
+            article_candidates.append(article)
         article_candidates.sort(
             key=lambda article: article.get("url") in historical_sources
         )
