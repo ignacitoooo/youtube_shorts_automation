@@ -390,7 +390,7 @@ def repair_content_json(raw_text, articles, stage):
         "Convert the response below into valid JSON only. Preserve its factual content and "
         "source URLs; do not add facts. Required exact shape: "
         '{"videos":[THREE Short objects with topic,title,script,visual_terms,description,tags,source_urls,on_screen_hook,pinned_comment]}. '
-        "Each script must be 70-95 spoken words. There is no long_video field. Return no Markdown fences or commentary.\n\n"
+        "Each script must be 70-95 spoken words. Return no Markdown fences or commentary.\n\n"
         "Allowed source articles and URLs:\n" + json.dumps(articles, ensure_ascii=False)
         + "\n\nMalformed response:\n" + (raw_text or "")[:24000]
     )
@@ -452,13 +452,15 @@ Use a curiosity gap, but do not exaggerate, frighten, promise a cure or mislead.
 Structure: first 1-2 seconds = hook; next 5 seconds = why the viewer should care;
 middle = one clear, evidence-backed explanation; ending = a useful takeaway and
 a specific question. Open a small curiosity loop early and resolve it before the
-end. The ending may echo the opening to encourage a natural replay, but must not
-withhold essential information. Include one brief, natural spoken subscription
-invitation in every Short, tied to the value of the channel (for example, invite
-viewers to subscribe for practical, evidence-based healthy-aging tips for adults
-over 50). Place it around seconds 10-15 of the narration (roughly 25-35 spoken
-words in), after the opening hook and initial reason to care but before the main
-explanation is finished. Do NOT save the subscription request for the ending. Keep it conversational, never desperate or repetitive, and fit the
+end. Use a consistent channel series identity around practical health after 50;
+connect related Shorts into genuine mini-series, but never force unrelated topics
+into numbered parts. Include one brief, natural spoken subscription invitation
+in every Short, tied to a concrete next benefit (for example, subscribe for the
+next practical health-after-50 tip in this series). Place it around seconds 10-15
+of the narration (roughly 25-35 spoken words in), after the opening hook and
+initial reason to care but before the main explanation is finished. Finish with
+one direct, easy-to-answer question that invites viewers to share their own
+experience. Keep it conversational, never desperate or repetitive, and fit the
 entire narration within 70-95 words. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style with deliberate visual variety: alternate relevant real people and everyday-life footage (roughly 2/3 of the sequence) with clear close-up details and simple educational visual assets (roughly 1/3), such as clean medical illustrations, anatomical line drawings, minimal diagrams or tasteful motion graphics when available in the stock library. For health concepts, prefer an understandable visual metaphor or labeled body-part illustration over unrelated lifestyle footage. Keep each search phrase specific to the exact narration beat; avoid generic stock-footage concepts and repeated visual motifs. The renderer uses Pexels stock, so never claim a custom illustration will be generated if no suitable stock asset exists. Avoid medical diagnosis, cures, invented statistics,
 unsupported causal claims, and advice to change medication. Use only supplied
 articles and exact source URLs. Include this disclaimer in every description:
@@ -511,7 +513,8 @@ Return JSON only in the shape {{"videos":[THREE Short objects]}}.\n"""
         "strongest supported problem, surprising finding or useful outcome in the first sentence; "
         "no introductions. Build a recognizable series identity around practical health after 50, "
         "while ensuring each Short stands alone and covers a distinct angle. End with one easy, "
-        "specific question that invites viewers to share their experience. Use only exact source URLs "
+        "specific question that invites viewers to share their experience. Tie the spoken subscription "
+        "invitation to a concrete reason to return for the next practical health-after-50 tip. Use only exact source URLs "
         "present in supplied articles. Do not introduce unsupported claims. Return JSON only with "
         "exactly one top-level field: videos.\n\n"
         "ARTICLES:\n" + json.dumps(feed_items, ensure_ascii=False)
@@ -857,7 +860,7 @@ def validate_videos(result, feed_items, history, target_count=3):
             "A source article may support more than one genuinely distinct angle; avoid duplicating the same claim, "
             "not the URL itself. Choose a different health domain where the supplied research allows it, and do not "
             "make multiple videos about one nutrient, supplement, food, or identical study finding. "
-            "Each spoken script must be 70-95 words (aim 78-90), designed for 30-45 seconds at a clear pace. Begin with a powerful first-second hook about a recognizable 50+ concern or a supported curiosity gap; no greeting or intro. Build curiosity, explain one clear evidence-backed point, deliver a useful payoff before the end, and close with a specific question. Never exaggerate, frighten or promise a cure. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
+            "Each spoken script must be 70-95 words (aim 78-90), designed for 30-45 seconds at a clear pace. Begin with a powerful first-second hook about a recognizable 50+ concern or a supported curiosity gap; no greeting or intro. Build curiosity, explain one clear evidence-backed point, deliver a useful payoff before the end, and close with a specific question. Tie the spoken subscription invitation to a concrete reason to return for the next practical health-after-50 tip. Never exaggerate, frighten or promise a cure. Add on_screen_hook (2-5 words) and pinned_comment (one specific question). "
             "Use only facts in the supplied articles and exact supplied source URLs. "
             "Do not invent statistics, diagnoses, cures, causal claims or medication advice. "
             "Every replacement MUST include a complete spoken narration in the script field; never return a title-only or metadata-only object. "
