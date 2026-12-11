@@ -465,7 +465,7 @@ entire narration within 70-95 words. Provide 8-12 ordered Pexels search phrases.
 unsupported causal claims, and advice to change medication. Use only supplied
 articles and exact source URLs. Include this disclaimer in every description:
 "This video is for educational purposes only and is not a substitute for professional medical advice."
-Each Short object must contain topic,title,script,visual_terms,description,tags,source_urls,on_screen_hook,pinned_comment. The long_video object must contain topic,title,script,visual_terms,description,tags,source_urls,thumbnail_text,pinned_comment.
+Each of the exactly three Short objects must contain topic,title,script,visual_terms,description,tags,source_urls,on_screen_hook,pinned_comment. Do not generate any horizontal or long-form video.
 Avoid these prior topics/titles: {json.dumps(previous, ensure_ascii=False)}
 Research articles: {json.dumps(feed_items, ensure_ascii=False)}
 Return JSON only in the shape {{"videos":[THREE Short objects]}}.\n"""
