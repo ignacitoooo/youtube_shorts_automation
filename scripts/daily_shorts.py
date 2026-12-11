@@ -792,7 +792,7 @@ def validate_long_video(result, feed_items, history, shorts):
     item["source_urls"] = valid_sources
     sources = valid_sources
 
-    words = len(re.findall(r"\\b[\\w'-]+\\b", item["script"]))
+    words = len(re.findall(r"\b[\w\'-]+\b", item["script"]))
     if not 600 <= words <= 750:
         print(f"Long video script has {words} words; requesting Gemini expansion.")
         item = repair_long_video_script(item, feed_items, sources)
