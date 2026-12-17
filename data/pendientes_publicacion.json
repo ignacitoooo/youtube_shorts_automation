@@ -1,1 +1,89 @@
-[]
+[
+  {
+    "topic": "Fish consumption and mental health after 50",
+    "title": "Could fish be better for your mood than red meat?",
+    "script": "Could the meat on your plate influence your risk of depression as you age? A major review of twenty-two studies discovered that eating fish showed the most consistent links to better mental health, including lower rates of depression and anxiety for adults. Meanwhile, poultry generally showed favorable or neutral associations, but red and processed meats presented a much more complicated picture. Choosing seafood over processed alternatives may help protect your emotional well-being.",
+    "visual_terms": [
+      "close up of fresh salmon fillet on wooden cutting board",
+      "chef preparing grilled fish in a bright home kitchen",
+      "older adult smiling while enjoying a healthy fish dinner",
+      "scientific chart graphic showing mental health study results",
+      "nutritionist explaining omega fatty acids on a tablet screen",
+      "close up of fresh fish at a local seafood market",
+      "healthy meal plate with grilled fish and vegetables",
+      "person walking outdoors near the ocean on a sunny morning"
+    ],
+    "description": "Discover what a review of 22 studies reveals about fish consumption, protein sources, and protecting your mood and mental health after 50. Medical Disclaimer: This video is for educational purposes only and does not provide medical advice. Consult your healthcare provider before making major dietary changes. Subscribe to our channel for more practical health tips for adults over 50.",
+    "tags": [
+      "fish benefits",
+      "mental health after 50",
+      "mood and diet",
+      "healthy aging nutrition",
+      "protein sources"
+    ],
+    "source_urls": [
+      "https://www.sciencedaily.com/releases/2026/12/261215010427.htm"
+    ],
+    "on_screen_hook": "Fish vs Red Meat",
+    "pinned_comment": "How many times a week do you eat fish in your meals?",
+    "_video_format": "short"
+  },
+  {
+    "topic": "Daylight exposure and sleep quality after 50",
+    "title": "Why morning daylight is the secret to deeper sleep",
+    "script": "Are you struggling to get a full night of deep sleep after fifty? Modern indoor lighting might be secretly disrupting your body's natural circadian rhythms. Researchers found that people who received brighter daytime light exposure fell asleep earlier, while consistent daily light routines led to significantly deeper and more restorative sleep at night. Before you try another sleep aid, hit subscribe below for our newest science-backed wellness guides. Simply stepping outside for morning daylight helps reset your internal clock. What time do you usually get your first outdoor sunlight?",
+    "visual_terms": [
+      "older adult opening window blinds to bright morning sunlight",
+      "sunlight streaming into a cozy bedroom interior",
+      "close up of person walking outdoors in natural daylight",
+      "smartwatch displaying sleep tracking data and metrics",
+      "animated graphic showing circadian rhythm and sleep cycles",
+      "older adult enjoying coffee on a sunny porch",
+      "peaceful bedroom with soft morning light",
+      "person checking time on a phone while waking up"
+    ],
+    "description": "Learn how natural daytime light exposure and consistent light routines can dramatically improve your nighttime sleep quality after 50. Medical Disclaimer: This video is for educational purposes only and does not substitute for professional medical advice. Always consult a physician for sleep disorders. Subscribe for more health insights tailored for adults over 50.",
+    "tags": [
+      "better sleep after 50",
+      "daylight and sleep",
+      "circadian rhythm",
+      "insomnia relief",
+      "healthy sleep habits"
+    ],
+    "source_urls": [
+      "https://www.sciencedaily.com/releases/2026/12/261211205623.htm"
+    ],
+    "on_screen_hook": "Daylight for Sleep",
+    "pinned_comment": "How many minutes of direct sunlight do you get each morning?",
+    "_video_format": "short"
+  },
+  {
+    "topic": "Ultrasound screening for hidden heart disease plaque",
+    "title": "Could a 5 minute scan reveal hidden heart plaque?",
+    "script": "Did you know that hidden heart disease can develop in your arteries long before you ever experience symptoms or traditional chest pain? Researchers discovered that more than ninety percent of individuals with early, non-calcified coronary plaques had detectable peripheral plaques in their neck and leg arteries using a simple ultrasound scan. Before we reveal how this quick test works, hit subscribe below to stay updated on breakthrough cardiovascular screenings. This five minute non-invasive scan could change how doctors catch vascular disease early. Would you ask your doctor about a vascular ultrasound?",
+    "visual_terms": [
+      "medical professional performing neck ultrasound scan on patient",
+      "close up of ultrasound monitor showing blood flow graphics",
+      "doctor explaining vascular imaging results to an older adult",
+      "animated diagram of artery plaque buildup and blood flow",
+      "patient relaxing comfortably during a routine clinical checkup",
+      "stethoscope resting on a medical desk next to a tablet",
+      "older adult smiling during a consultation with a physician",
+      "close up of leg ultrasound diagnostic procedure"
+    ],
+    "description": "Discover how a simple 5-minute peripheral ultrasound of the neck and legs can help detect hidden heart disease risk before symptoms appear. Medical Disclaimer: This video is for educational purposes only and does not constitute medical advice or diagnosis. Always consult a qualified cardiologist regarding heart health. Subscribe for more expert health updates for adults over 50.",
+    "tags": [
+      "heart health after 50",
+      "hidden plaque scan",
+      "ultrasound screening",
+      "cardiovascular disease prevention",
+      "vascular health"
+    ],
+    "source_urls": [
+      "https://www.sciencedaily.com/releases/2026/12/261213004656.htm"
+    ],
+    "on_screen_hook": "5-Minute Artery Scan",
+    "pinned_comment": "Have you ever discussed vascular screening tests with your doctor?",
+    "_video_format": "short"
+  }
+]
