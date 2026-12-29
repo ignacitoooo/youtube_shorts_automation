@@ -449,19 +449,24 @@ unhurried narration pace. The first spoken sentence must work as a powerful
 first-second hook: call out a recognizable problem, surprising supported fact,
 specific risk or clear benefit. No greetings, introductions or throat-clearing.
 Use a curiosity gap, but do not exaggerate, frighten, promise a cure or mislead.
-Structure: first 1-2 seconds = hook; next 5 seconds = why the viewer should care;
-middle = one clear, evidence-backed explanation; ending = a useful takeaway and
-a specific question. Open a small curiosity loop early and resolve it before the
-end. Use a consistent channel series identity around practical health after 50;
-connect related Shorts into genuine mini-series, but never force unrelated topics
-into numbered parts. Include one brief, natural spoken subscription invitation
-in every Short, tied to a concrete next benefit (for example, subscribe for the
-next practical health-after-50 tip in this series). Place it around seconds 10-15
-of the narration (roughly 25-35 spoken words in), after the opening hook and
-initial reason to care but before the main explanation is finished. Finish with
-one direct, easy-to-answer question that invites viewers to share their own
-experience. Keep it conversational, never desperate or repetitive, and fit the
-entire narration within 70-95 words. Provide 8-12 ordered Pexels search phrases. Include on_screen_hook (2-5 words) for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style with deliberate visual variety: alternate relevant real people and everyday-life footage (roughly 2/3 of the sequence) with clear close-up details and simple educational visual assets (roughly 1/3), such as clean medical illustrations, anatomical line drawings, minimal diagrams or tasteful motion graphics when available in the stock library. For health concepts, prefer an understandable visual metaphor or labeled body-part illustration over unrelated lifestyle footage. Keep each search phrase specific to the exact narration beat; avoid generic stock-footage concepts and repeated visual motifs. The renderer uses Pexels stock, so never claim a custom illustration will be generated if no suitable stock asset exists. Avoid medical diagnosis, cures, invented statistics,
+RETENTION-FIRST STRUCTURE: the first 0-2 seconds must show and say the strongest
+specific hook; no greeting, channel name, setup or subscription request. By
+seconds 2-5, explain why the viewer should care. Deliver a new useful beat every
+3-5 seconds, remove filler and repeated wording, and resolve the opening curiosity
+loop with a practical, source-backed takeaway before the final question. Keep
+one main idea per Short. Do not insert a spoken subscribe CTA: it competes with
+the payoff in a 30-45 second video. Instead, use a brief end-screen/on-screen
+subscribe cue only if the editor supports it without covering captions or the
+health information. End with one direct, easy-to-answer question that invites
+personal experience without asking viewers to disclose private medical details.
+Use a consistent channel identity around practical health after 50; connect
+related Shorts into genuine mini-series, but never force unrelated topics into
+numbered parts. Keep the narration conversational, precise and free of filler;
+fit the entire script within 70-95 words. Provide 8-12 ordered Pexels search
+phrases, ordered to match the spoken beats. Specify a visual change or meaningful
+crop/illustration every 2-4 seconds where suitable footage exists; never use
+irrelevant B-roll just to create motion. Include on_screen_hook (2-5 words)
+for large text at second zero and a specific pinned_comment question. Use a visually concrete, natural documentary style with deliberate visual variety: alternate relevant real people and everyday-life footage (roughly 2/3 of the sequence) with clear close-up details and simple educational visual assets (roughly 1/3), such as clean medical illustrations, anatomical line drawings, minimal diagrams or tasteful motion graphics when available in the stock library. For health concepts, prefer an understandable visual metaphor or labeled body-part illustration over unrelated lifestyle footage. Keep each search phrase specific to the exact narration beat; avoid generic stock-footage concepts and repeated visual motifs. The renderer uses Pexels stock, so never claim a custom illustration will be generated if no suitable stock asset exists. Avoid medical diagnosis, cures, invented statistics,
 unsupported causal claims, and advice to change medication. Use only supplied
 articles and exact source URLs. Include this disclaimer in every description:
 "This video is for educational purposes only and is not a substitute for professional medical advice."
@@ -502,12 +507,15 @@ Return JSON only in the shape {{"videos":[THREE Short objects]}}.\n"""
         "Write titles with specific audience relevance and an honest curiosity gap; vary headline "
         "structures, avoid generic or academic wording, and never exaggerate or invent numbers. "
         "The title, first spoken hook and thumbnail/on-screen text must align and deliver on one promise. "
+        "For descriptions, put the primary plain-language search phrase naturally in the first 120 characters, "
+        "then add one or two closely related search terms, a concise summary, the exact source URL(s), "
+        "and the required medical-education disclaimer. Avoid keyword stuffing and unsupported claims. "
+        "Use only a small set of highly relevant tags; prioritize title and description clarity over tag volume. "
         "Make the first spoken line compelling immediately, create curiosity without deception, deliver a useful payoff before the end, "
-        "and close with a specific audience question plus a natural replay-friendly line. "
-        "Include a short, natural spoken invitation to subscribe for practical, evidence-based "
-        "health tips for adults over 50, without sounding pushy. Place it around seconds 10-15 "
-        "(roughly 25-35 spoken words in), after the hook and initial reason to care, not at the ending. "
-        "Keep it within the 70-95 word limit. "
+        "and close with a specific audience question and a concise, useful final payoff. "
+        "Do not put a spoken subscribe request inside the 30-45 second narration; it interrupts "
+        "the health payoff and competes with retention. If supported by the publishing surface, "
+        "use a subtle end-screen or visual subscribe cue outside the spoken script. "
         "Preserve the 2-5 word on-screen hook and pinned-comment question. Keep exactly three Shorts, "
         "each 70-95 words (aim 78-90), designed for 30-45 seconds at a clear pace. Start with the "
         "strongest supported problem, surprising finding or useful outcome in the first sentence; "
