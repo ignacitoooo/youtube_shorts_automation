@@ -1,1 +1,63 @@
-[]
+[
+  {
+    "topic": "structured exercise and irregular heartbeats",
+    "title": "How regular exercise cuts irregular heartbeats",
+    "script": "Worried about sudden fluttering or irregular heartbeats as you get older? A recent clinical trial found that participating in a year-long structured exercise program helped patients spend forty-five percent less time experiencing atrial fibrillation. Before we explore the fitness details, hit subscribe to get our next heart health tip after 50. Regular activity also improved overall cardiovascular fitness and reduced hospital visits. How active is your current weekly routine? Tell us below.",
+    "visual_terms": [
+      "older adult walking briskly in a sunny park",
+      "smartwatch displaying heart rate monitor screen",
+      "animated heart rhythm diagram showing steady beats",
+      "senior stretching gently in a bright living room",
+      "subscribe button pop up animation",
+      "fitness tracker close up on wrist",
+      "older couple cycling outdoors on paved trail",
+      "medical graph motion graphic showing rhythm improvement",
+      "senior smiling while checking fitness stats"
+    ],
+    "description": "Discover how structured exercise can significantly reduce atrial fibrillation burden and improve heart health after 50. Subscribe for more science-backed longevity tips!\n\nDisclaimer: This video is for educational purposes only and does not constitute medical advice.",
+    "tags": [
+      "heart health",
+      "atrial fibrillation",
+      "exercise",
+      "cardio fitness",
+      "health after 50"
+    ],
+    "source_urls": [
+      "https://www.sciencedaily.com/releases/2026/12/261219011215.htm"
+    ],
+    "on_screen_hook": "Cut irregular heartbeats",
+    "pinned_comment": "What is your favorite way to stay active each week?",
+    "_video_format": "short"
+  },
+  {
+    "topic": "Gut-driven memory decline reversal in aging",
+    "title": "Can fixing your gut microbes reverse memory loss after 50?",
+    "script": "Are memory slips starting to worry you as you get older? Before you panic, hit subscribe for more practical health tips after 50. Stanford researchers discovered that aging gut bacteria can actually disrupt a critical communication pathway linking the gut straight to the brain's memory center, driving cognitive decline in mice. Even better, when scientists restored this vital connection, it remarkably reversed memory loss. Nourishing your gut health may offer a powerful new way to protect your mind as you age. Have you noticed diet changes affecting your memory?",
+    "visual_terms": [
+      "close up of person holding head looking concerned",
+      "medical animation of gut and brain connection pathway",
+      "microscopic view of gut bacteria",
+      "mature adult looking thoughtfully out window",
+      "close up of fresh vegetables and probiotic foods on kitchen counter",
+      "brain scan graphic glowing gently",
+      "person smiling while drinking glass of water",
+      "close up of mature adult writing notes in journal"
+    ],
+    "description": "Could repairing the communication between your gut and brain help protect your memory as you age? New research from Stanford reveals how aging gut microbes can drive memory decline and how restoring this vital pathway reversed memory loss in experiments. Subscribe for more science-backed health tips for adults over 50.\n\nDisclaimer: This video is for educational purposes only and does not constitute medical advice. Always consult a qualified healthcare professional regarding any health concerns.",
+    "tags": [
+      "gut health",
+      "memory decline",
+      "brain health",
+      "aging well",
+      "gut brain connection",
+      "health after 50",
+      "stanford research"
+    ],
+    "source_urls": [
+      "https://www.sciencedaily.com/releases/2026/12/261218221310.htm"
+    ],
+    "on_screen_hook": "Can Gut Microbes Reverse Memory Loss?",
+    "pinned_comment": "Have you ever noticed your digestion and focus changing around the same time?",
+    "_video_format": "short"
+  }
+]
